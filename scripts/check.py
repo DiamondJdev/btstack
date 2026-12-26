@@ -27,9 +27,17 @@ for page in own:
     for ref in re.findall(r"`((?:plugin|tools|scripts|licenses)/[^`\s<>*]+|[a-z-]+\.md)`", page.read_text()):
         if not any((base / ref).exists() for base in (ROOT, PLAYBOOKS)):
             errors.append(f"{page.name}: missing {ref}")
-for page in SKILLS.rglob("*.md"):
-    for ref in re.findall(r"`((?:plugin|tools)/[^`\s<>*]+)`", page.read_text()):
-        if not (ROOT / ref).exists():
+STACK_PATH = r"(?:\.\./|(?:plugin|skills|playbooks|references|scripts|tools|help|licenses)/)[^<>*]+"
+for page in [*SKILLS.rglob("*.md"), *PLAYBOOKS.rglob("*.md")]:
+    if "node_modules" in page.parts:
+        continue
+    # A skill may point into its own folder. Playbook paths start at the stack root.
+    # Skills also name files they write, such as report.md, so bare names count in playbooks only.
+    in_skill = page.is_relative_to(SKILLS)
+    bases = [ROOT, SKILLS / page.relative_to(SKILLS).parts[0]] if in_skill else [ROOT]
+    path = STACK_PATH if in_skill else STACK_PATH + r"|[a-z-]+\.md"
+    for ref in [word for span in re.findall(r"`([^`\n]+)`", page.read_text()) for word in span.split()]:
+        if re.fullmatch(path, ref) and not any((base / ref).exists() for base in bases):
             errors.append(f"{page.relative_to(ROOT)}: missing {ref}")
     # Other links here are examples that point into the reader's project.
     for ref in re.findall(r"\]\((\.\./[^)#\s]+)", page.read_text()):
