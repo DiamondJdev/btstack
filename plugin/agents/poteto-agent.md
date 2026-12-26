@@ -2,7 +2,7 @@
 name: poteto-agent
 description: "Delegate for code and helper tasks during a BT stack playbook. Start a fresh agent for each task and resume only under the Subagents rule in code.md. Reads the full BT stack skill and Principles index before working."
 background: true
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: xhigh
 disallowedTools: Agent
 ---
