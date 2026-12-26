@@ -51,7 +51,8 @@ async function mergeAssessment(
   };
 }
 const AUTOMATION_TOKENS = [
-  "bugbot",
+  "claude code review",
+  "claude-review",
   "security review",
   "pr review automation",
   "review automation",
