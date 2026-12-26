@@ -19,7 +19,7 @@ Treat the design as a tree: some decisions depend on others. Ask, in one round, 
 
 Then stop and wait. The answers open or close branches, so work out the next round from them. The user may answer "your picks" and move on.
 
-Ask about goals, users, scope, taste, and what would make this a failure. Push on weak spots: the vague word, the case nobody mentioned, the cheaper version, whether it should exist. If running something could settle a question, build it per `plugin/skills/poteto-mode/playbooks/prototype.md` and bring the result.
+Ask about goals, users, scope, taste, and what would make this a failure. Push on weak spots: the vague word, the case nobody mentioned, the cheaper version, whether it should exist. If running something could settle a question, build it per `plugin/playbooks/prototype.md` and bring the result.
 
 The grill is over when nothing that matters is silently assumed.
 
@@ -35,7 +35,7 @@ Write this back and get one yes:
 
 ## 4. Shape and split
 
-For code that crosses a function boundary, sketch it per `plugin/skills/architect/SKILL.md`. For work bigger than one PR, write the plan file per `plugin/skills/poteto-mode/playbooks/multi-phase-plan.md`, in `docs/plans/`. The yes in step 3 is the go, so skip that playbook's stop.
+For code that crosses a function boundary, sketch it per `plugin/skills/architect/SKILL.md`. For work bigger than one PR, write the plan file per `plugin/playbooks/multi-phase-plan.md`, in `docs/plans/`. The yes in step 3 is the go, so skip that playbook's stop.
 
 ## 5. Run
 

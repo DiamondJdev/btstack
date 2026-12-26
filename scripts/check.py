@@ -4,14 +4,14 @@ import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PLAYBOOKS = ROOT / "plugin/skills/poteto-mode/playbooks"
+PLAYBOOKS = ROOT / "plugin/playbooks"
 errors = []
 
 SKILLS = ROOT / "plugin/skills"
 extra = [p for p in ROOT.rglob("SKILL.md") if p != ROOT / "SKILL.md" and p.parent.parent != SKILLS]
 errors += [f"SKILL.md outside plugin/skills: {p.relative_to(ROOT)}" for p in extra]
 skills = sorted(SKILLS.glob("*/SKILL.md"))
-errors += [f"no SKILL.md: {d.relative_to(ROOT)}" for d in SKILLS.iterdir() if d.is_dir() and d.name != "poteto-mode" and not (d / "SKILL.md").exists()]
+errors += [f"no SKILL.md: {d.relative_to(ROOT)}" for d in SKILLS.iterdir() if d.is_dir() and not (d / "SKILL.md").exists()]
 for page in skills:
     head = page.read_text().split("---")[1]
     for line in (f"name: {page.parent.name}\n", "description: ", "disable-model-invocation: true"):

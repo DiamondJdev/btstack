@@ -128,7 +128,7 @@ Playbooks are step lists, not skills, so they have no name to type. Describing t
 
 The Playbooks section of `code.md` lists them. `handoff.md` replaces Opening a PR. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers babysitting and landing a PR.
 
-`plan.md` handles planning. It asks everything up front, gets one yes, then runs to the end. For work that spans phases or stacked PRs, it writes the plan with the [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md). For a design question, the Prototype playbook or `/bt-stack:architect` settles it in code first.
+`plan.md` handles planning. It asks everything up front, gets one yes, then runs to the end. For work that spans phases or stacked PRs, it writes the plan with the [Multi-phase plan playbook](../../playbooks/multi-phase-plan.md). For a design question, the Prototype playbook or `/bt-stack:architect` settles it in code first.
 
 Principles are one-rule skills that `code.md` lists and the agent reads when one applies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." `/bt-stack:principle-<name>` loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
 

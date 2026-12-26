@@ -72,7 +72,7 @@ Never take the first design. Ask for a few, and pick from evidence you can see:
 /bt-stack prototype a few options for the new dropdown menu. take screenshots or videos for me to compare.
 ```
 
-The [Prototype playbook](../../skills/poteto-mode/playbooks/prototype.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings. It also works for behavior and algorithms, not just UI. Prototypes are planning with code. They let the agent answer its own open questions by running something instead of asking you, and they leave room for an option you wouldn't have thought of.
+The [Prototype playbook](../../playbooks/prototype.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings. It also works for behavior and algorithms, not just UI. Prototypes are planning with code. They let the agent answer its own open questions by running something instead of asking you, and they leave room for an option you wouldn't have thought of.
 
 The same idea scales up to a real design. Pair `/bt-stack:architect` with prototypes and keep a review gate:
 
@@ -102,7 +102,7 @@ When you want a written plan, ask for it once the design is settled:
 /bt-stack turn this design into a plan. small verifiable PRs, each with its own verification steps.
 ```
 
-The [Multi-phase plan playbook](../../skills/poteto-mode/playbooks/multi-phase-plan.md) settles any remaining open questions by prototype, then writes one section per PR, each ending in proof that the change works. A passing test suite alone doesn't count as that proof. When you asked only for a plan, the plan is the deliverable and execution starts when you say go. When you already said yes to the goal, that was the go.
+The [Multi-phase plan playbook](../../playbooks/multi-phase-plan.md) settles any remaining open questions by prototype, then writes one section per PR, each ending in proof that the change works. A passing test suite alone doesn't count as that proof. When you asked only for a plan, the plan is the deliverable and execution starts when you say go. When you already said yes to the goal, that was the go.
 
 For a migration, state the bar in the prompt:
 
