@@ -35,9 +35,11 @@ Then:
 - Name the thing itself. No metaphors for software: substrate, surface, harness, ratchet, north star.
 - One idea per sentence. One name per thing, used every time.
 - Say who does what. One hedge at most, and keep it when the doubt is real.
-- Cut "-ing" endings that add no fact ("ensuring reliability"), vague sources ("experts say"), sales language, and text about the document itself.
+- Cut "-ing" endings that add no fact ("ensuring reliability"), sales language, and text about the document itself.
 - Sentence case headings, straight quotes, no decorative emoji.
 
 ## Editing someone's text
+
+A claim with no source ("experts agree") gets its source or goes. Do not restate it as fact.
 
 Keep every fact, name, number and hedge. Add none. Ask for a missing detail or write around it. Match the writer's own sample if there is one, even where it breaks these rules. Leave quotes, code, commands, paths and links alone. Change the file in place, or return only the final text.

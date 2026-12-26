@@ -75,3 +75,5 @@ You own the result. Do small work yourself. Send out work that is large, indepen
 ## Names inside pstack guides
 
 "The **name** skill" or `/name` means `pstack/skills/<name>/GUIDE.md`. `/deslop` and **no-comments** mean `review.md`. `control-ui` and `control-cli` are in `tools/`. Cursor tool names and features are in `apps.md`. Read it before your first subagent.
+
+An older plan file may name `superpowers` or `ponytail` skills. They are gone. Follow the plan's tasks with this file.
