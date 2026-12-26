@@ -7,28 +7,28 @@ description: The user's one entry point for all work. Loads the reply style, the
 
 Every path here is relative to this folder. The user should never have to name a file or a skill. You pick.
 
-1. Read `style.md`. It covers every reply and all prose, for the whole chat.
+1. Read `plugin/skills/unslop/SKILL.md`. It covers every reply and all prose, for the whole chat.
 2. Match the request to the first row that fits and read that file before you act.
 
 | The request | Read |
 |---|---|
-| `poteto-help`, "which skill should I use", "how do I use my stack" | `poteto-help.md` |
-| `setup-bt-stack`, choosing models or a reasoning budget | `setup-bt-stack.md` |
-| Names a skill in `pstack/skills/`, such as `sharpen` or `ketchup`. Everyday use of a word like "correct" does not count | `pstack/skills/<name>/GUIDE.md`. `deslop` and `no-comments` are `review.md`, and `unslop` is `style.md` |
-| About a codebase: how it works or where code should live (`how`), why it is that way (`why`), "teach me" (`teach`), "where did I leave off" (`recall`) | `pstack/skills/<name>/GUIDE.md`. Run its steps, even when you could answer without them |
+| `poteto-help`, "which skill should I use", "how do I use my stack" | `plugin/skills/poteto-help/SKILL.md` |
+| `setup-bt-stack`, choosing models or a reasoning budget | `plugin/skills/setup-bt-stack/SKILL.md` |
+| Names a skill in `plugin/skills/`, such as `sharpen` or `ketchup`. Everyday use of a word like "correct" does not count | `plugin/skills/<name>/SKILL.md` |
+| About a codebase: how it works or where code should live (`how`), why it is that way (`why`), "teach me" (`teach`), "where did I leave off" (`recall`) | `plugin/skills/<name>/SKILL.md`. Run its steps, even when you could answer without them |
 | New project, feature, redesign, "grill me", or a goal that could mean two different things | `plan.md`, then `code.md` if it is code |
 | Change, fix, debug, speed up, test or explore code | `code.md` |
-| "Review this", "what can we cut" | `review.md` |
+| "Review this", "what can we cut" | `plugin/skills/deslop/SKILL.md` |
 | Finish, wrap up, commit, open a PR, or the handoff Stop hook | `handoff.md` |
 | Facts, comparisons, recommendations, and how or why questions with no code behind them | `research.md` |
-| Writing or reviewing docs, a README, an RFC or a guide | `pstack/skills/technical-writing/GUIDE.md`. Where it and `style.md` differ, `style.md` wins |
+| Writing or reviewing docs, a README, an RFC or a guide | `plugin/skills/technical-writing/SKILL.md`. Where it and the **unslop** skill differ, **unslop** wins |
 | Other writing, editing, or a quick question | nothing more |
 
 3. When the kind of work changes mid-chat, read the new row's file then. Do not load coding files for work that has no code in it.
 
 In every guide:
 
-- "The **name** skill", `/name` or `/bt-stack:name` means `pstack/skills/<name>/GUIDE.md`. If that file is missing, `plugin/skills/<name>/SKILL.md` names the right one.
+- "The **name** skill", `/name` or `/bt-stack:name` means `plugin/skills/<name>/SKILL.md`.
 - When a guide says to start a subagent, the user is asking you for that subagent. Start it, even when you could do the step yourself.
 - To let the user pick between options, use `AskUserQuestion` in Claude Code and plain text in Codex.
 - When a step needs a tool this app does not have, skip it, say so in one line, and keep going.

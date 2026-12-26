@@ -2,8 +2,17 @@
 name: reframe
 description: "Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them. Use for /bt-stack:reframe."
 disable-model-invocation: true
-allowed-tools: Read(~/.agents/skills/bt-stack/**), Read(~/Documents/bt-stack/**)
 ---
-<!-- made by bt-stack/scripts/link_commands.py -->
-1. If this chat has not loaded bt-stack yet, read `~/.agents/skills/bt-stack/SKILL.md` and `~/.agents/skills/bt-stack/style.md`. Skip its routing table, because the user already picked.
-2. Read `~/.agents/skills/bt-stack/pstack/skills/reframe/GUIDE.md` and run its steps on what the user typed after the name. When it says to start a subagent, the user is asking you for that subagent.
+
+If this chat has not loaded BT stack yet, read `~/.agents/skills/bt-stack/SKILL.md` first and do its step 1. Skip its table, because the user already picked this skill. Files such as `code.md` and `tools/` are in that folder.
+
+Teach the operator the expert words for what they are building. Start from their own files, code and description, not a summary.
+
+If their description could name more than one problem, first list the two or three problems it could be, each with the one term that names it and the sign that would tell it apart from the others. Then teach the words for the most likely one and say why you picked it.
+
+1. Give 8 to 12 terms, ranked by how much each would change what gets built. For each, give the word and its meaning in one plain sentence, the part of their description it names, one real project, paper or system that uses it that way, with a link, and what it lets them ask an agent for.
+2. Pick 2 or 3 neighboring fields that solved the same shape of problem under other names. For each, say what carries over, where the analogy breaks, and which terms come back.
+3. Name what they didn't mention but should care about.
+4. Rewrite their description with the new words.
+
+Open every link and confirm it uses the term that way. Cut any citation you can't confirm. No padding.

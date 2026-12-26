@@ -19,7 +19,7 @@ This stack no longer takes updates from pstack. Every Cursor name was then repla
 |---|---|---|
 | `apps.md`, the table of Cursor names | No guide uses a Cursor name any more | "How to start one" in `code.md`, the notes in `SKILL.md`, and each guide |
 | The import script | No more updates to import | Gone |
-| `no-comments` guide | It started an agent, Comment Sicko, that is not here | `review.md`, with its rule about "do not remove" comments |
+| `no-comments` guide | It started an agent, Comment Sicko, that is not here | `no-comments`, with its rule about "do not remove" comments |
 | Seven one-line files that said "replaced, read X" | Links now go straight to X | Gone |
 | Cursor cloud agents | Neither app has them in this form | An agent in its own worktree on this computer. They share its ports and memory, so `swarm` says to give each its own port and limit how many run at once |
 | Cursor's own Git host commands | You use GitHub | `gh` everywhere |
@@ -36,17 +36,17 @@ One bug came up on the way. The worktree cleanup script looked for chats only in
 |---|---|---|
 | `poteto-help` | Its commands no longer matched | Back, as `poteto-help.md` and `help/` |
 | `setup-pstack` | Your models were already set | Back, as `setup-bt-stack.md` |
-| Guide, 10 pages, an index and 6 pictures | Not needed to run the skills | Back, in `pstack/docs/guide/` |
+| Guide, 10 pages, an index and 6 pictures | Not needed to run the skills | Back, in `plugin/docs/guide/` |
 | 13 skills with no route: `sharpen`, `reframe`, `reflect`, `automate-me`, `blast-radius`, `correct`, `statechart`, `create-formal-verification-skill`, `maintain-formal-verification-skill`, `technical-writing`, `no-prose`, `ketchup-video`, `principle-never-block-on-the-human` | The files were copied but nothing pointed to them. An oversight | Back. Naming one now loads it, and `poteto-help` lists them |
 | `SKILL.md` renamed to `GUIDE.md` in text about new skills | A bug in the import script. `create-verification-skill` and `automate-me` would have written skills that no app loads | Back. Fixed, and `check.py` now catches it |
-| `SKILL.md` renamed to `GUIDE.md` for the copied skills | Codex would add every description to every chat | Replaced. The typed names point at the `GUIDE.md` files |
-| Typing `/pstack:how` and so on | You asked for one command, then for both | Back, as `/bt-stack:how`. `scripts/link_commands.py` makes the names |
+| `SKILL.md` renamed to `GUIDE.md` for the copied skills | Codex would add every description to every chat | Back, as `SKILL.md`. `agents/openai.yaml` keeps the descriptions out |
+| Typing `/pstack:how` and so on | You asked for one command, then for both | Back, as `/bt-stack:how` |
 | `make-bot-ui` | Uses Cursor's `update_state` and webhooks | Not usable |
 | Benny, the Slack bug-report automation | Runs on Cursor Automations | Not usable |
 | `poteto-agent` | A wrapper that tells a subagent to read poteto-mode | Replaced by `worker.md` |
-| `comment-sicko` | One line in `review.md` does its job. In two runs each, both removed 6 of 6 bad comments and kept 3 of 3 good ones | Replaced |
-| Its rule on `eslint-disable`, `@ts-ignore` and similar: keep one only when the lint rule is faulty or about style, else fix the code | Not carried into `review.md` | Restored |
-| Its rule to keep links to issues or RFCs that explain a limit | Not carried into `review.md` | Restored |
+| `comment-sicko` | One line in `deslop` does its job. In two runs each, both removed 6 of 6 bad comments and kept 3 of 3 good ones | Replaced |
+| Its rule on `eslint-disable`, `@ts-ignore` and similar: keep one only when the lint rule is faulty or about style, else fix the code | Not carried into `deslop` | Restored |
+| Its rule to keep links to issues or RFCs that explain a limit | Not carried into `deslop` | Restored |
 | Main README | Marketing and install steps. Its tables repeat the guide | Minor |
 | `statechart` tests, 443 files, 4.1 MB | Only for developing that tool. Its `npm test` no longer runs, the tool itself is complete | Minor |
 | Plugin manifests, logo | Not a plugin any more | Not usable |
@@ -58,7 +58,7 @@ One bug came up on the way. The worktree cleanup script looked for chats only in
 | "No is an acceptable answer": give real judgment, decline or push back, no agreeing by default | Only a short version for research survived | Restored |
 | When each of the 24 principles applies | `code.md` lists names only, so an agent must guess from the name | Restored |
 | Guard the context window: send bulk reading to subagents, keep summaries in the chat | Not in the principles list | Restored |
-| Docs, PRs and commits go through `technical-writing` | Nothing in the normal flow calls it. `style.md` covers sentences, not document structure | Restored |
+| Docs, PRs and commits go through `technical-writing` | Nothing in the normal flow calls it. `unslop` covers sentences, not document structure | Restored |
 | Name the data shape before writing code | Still in the feature playbook and one principle | Minor |
 | Crossing a function boundary means `architect` first | Not in `code.md`, but the feature and bug-fix playbooks and `plan.md` still say it | Minor |
 | Large, cross-cutting or unattended work goes to `figure-it-out` | Now used only when no playbook fits | Restored |
@@ -110,7 +110,7 @@ One bug came up on the way. The worktree cleanup script looked for chats only in
 
 ## Writing rules (`unslop`)
 
-Most rules are in `style.md`. These are not:
+Most rules are in `unslop`. These are not:
 
 | Rule | Verdict |
 |---|---|

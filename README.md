@@ -2,36 +2,40 @@
 
 One command for everything: `/bt-stack` in Claude Code, `$bt-stack` in Codex. It loads the reply style, then only what the task needs.
 
-To pick a skill yourself, type `/bt-stack:how` in Claude Code or `$bt-stack:how` in Codex. The names match [Lauren's pstack docs](https://github.com/cursor/plugins/tree/main/pstack), so `/bt-stack:poteto-mode`, `/bt-stack:unslop` and `/bt-stack:no-comments` work too. Principles are the exception: use `/bt-stack principle-<name>`.
+To pick a skill yourself, type its name: `/bt-stack:how` in Claude Code, `$bt-stack:how` in Codex. The names match [Lauren's pstack docs](https://github.com/cursor/plugins/tree/main/pstack), except that `/bt-stack` alone does the job of `poteto-mode`, and `setup-pstack` is `setup-bt-stack`.
 
 ## Where things are
 
 | To change | Edit |
 |---|---|
 | What loads when, and when agents ask first | `SKILL.md` |
-| How replies and prose sound | `style.md` |
+| How replies and prose sound | `plugin/skills/unslop/SKILL.md` |
 | Research | `research.md` |
 | Grilling and planning | `plan.md` |
 | Coding rules and playbooks | `code.md` |
-| What gets cut in review | `review.md` |
+| What gets cut in review | `plugin/skills/deslop/SKILL.md` |
 | Finishing work and PRs | `handoff.md` |
 | Rules for subagents | `worker.md` |
-| Help, and prompts to copy | `poteto-help.md`, `help/` |
-| One skill or playbook | `pstack/skills/` |
-| Which model does what | `setup-bt-stack.md` |
-| Which skills you can type by name | `scripts/link_commands.py`. It writes `plugin/skills/`. Rerun it after you add, rename or delete a guide, or change its description |
+| Help, and prompts to copy | `plugin/skills/poteto-help/SKILL.md`, `help/` |
+| One skill | `plugin/skills/<name>/SKILL.md` |
+| One playbook | `plugin/skills/poteto-mode/playbooks/` |
+| Which model does what | `plugin/skills/setup-bt-stack/SKILL.md` |
 
 Run `python3 scripts/check.py` after an edit. To see whether an edit helps, run `python3 evals/run.py`: [how it works](evals/README.md).
 
-`~/.agents/skills/bt-stack` links to this folder, so edits are live in the next chat. `plugin/` is the Claude Code plugin behind the `/bt-stack:` names. It sits in its own folder because a plugin at the top level would rename `$bt-stack` to `$bt-stack:bt-stack` in Codex.
+`~/.agents/skills/bt-stack` links to this folder, so edits are live in the next chat.
 
 ## The guide
 
-Ten pages on working this way: [start here](pstack/docs/guide/README.md). Lauren Tan wrote them for pstack in Cursor. They now describe BT stack in Claude Code and Codex.
+Ten pages on working this way: [start here](plugin/docs/guide/README.md). Lauren Tan wrote them for pstack in Cursor. They now describe BT stack in Claude Code and Codex.
 
-## The `pstack/` folder
+## The `plugin/` folder
 
-It holds the skills, playbooks, principles and guide that began as [pstack](https://github.com/cursor/plugins/tree/main/pstack) 0.15.51. This is a separate fork now. It takes no updates from there, so edit these files like any other.
+It is the plugin: every skill, playbook and principle, plus the guide. To add a skill, copy the shape of an existing folder there, including `agents/openai.yaml`, which keeps its description out of every Codex chat.
+
+The main `SKILL.md` stays outside. Inside a plugin, Codex would rename `$bt-stack` to `$bt-stack:bt-stack`.
+
+The skills began as [pstack](https://github.com/cursor/plugins/tree/main/pstack) 0.15.51. This is a separate fork now and takes no updates from there.
 
 What this stack changed or left out, and why: [docs/pstack-audit.md](docs/pstack-audit.md).
 

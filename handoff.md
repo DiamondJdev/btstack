@@ -24,10 +24,10 @@ Answer in one line and stop, with no tool calls, if any of these is true:
 
 Skip to step 4 if every changed file is a doc.
 
-1. **Lean first**, per `review.md`, and apply the cuts that hold. Cutting comes first so the next review sees the final code.
+1. **Lean first**, per `plugin/skills/deslop/SKILL.md`, and apply the cuts that hold. Cutting comes first so the next review sees the final code.
 2. **Then `code-review`**, args `medium <branch>`. If changes are uncommitted, args `medium`. In Codex or another app without that skill, use `delegate_task` with a Claude model in this checkout: "You are a review delegate. In `<cwd>`, run the `code-review` skill with args `<args>`. Change no files. Return its output exactly as reported." Never replace it with your own read.
 3. Fix every finding in files or behavior this work changed, then rerun the affected tests. A review that couldn't run gets reported, not skipped quietly.
-4. Risky diffs (auth, money, data, concurrency) also get `pstack/skills/interrogate/GUIDE.md`.
+4. Risky diffs (auth, money, data, concurrency) also get `plugin/skills/interrogate/SKILL.md`.
 
 ## 4. Prove it
 
@@ -49,7 +49,7 @@ Never fix them in this branch. One item each: what is wrong, `file:line`, a sugg
 4. Push with `-u`. If the branch has a PR, update it. If not, open one that is ready for review, not a draft. In T3 Code, link it with `link_pull_request`.
 5. Follow-up work that builds on an open PR gets its own PR, based on that PR's branch. Do not grow the first one. Work that does not build on it starts from the default branch.
 
-The PR title follows the commit format. The body takes one minute to read, under 40 lines, in `style.md` prose, written per `pstack/skills/technical-writing/GUIDE.md`. So are commit messages and any docs you changed. Drop empty sections:
+The PR title follows the commit format. The body takes one minute to read, under 40 lines, in **unslop** prose, written per `plugin/skills/technical-writing/SKILL.md`. So are commit messages and any docs you changed. Drop empty sections:
 
 - **Why**: the problem, and what is true now
 - **What changed**: a few lines
