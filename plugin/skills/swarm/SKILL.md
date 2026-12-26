@@ -26,7 +26,7 @@ Open a task list with one entry per phase before launching anything.
 
 ## Phase B: Fan out
 
-Spawn all N workers in one message on the step 3 model. In Claude Code, that is one `Agent` call each, or one `delegate_task` call each for a `codex:` model. In Codex, one `spawn_agent` each, then wait for all of them.
+Spawn all N workers in one message on the step 3 model. In Claude Code, that is one `Agent` call each, or one `delegate_task` call each for a `codex:` model. In Codex, one `spawn_agent` each, or what step 3 picks for a `codex:` model, then wait for all of them.
 
 Give every worker that writes, builds or starts the app its own worktree, as Subagents in `code.md` says. They share one computer, so also give each its own port and data folder, and run only as many at once as it can take. Name the branch or commit each worker starts from.
 
