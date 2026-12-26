@@ -47,7 +47,10 @@ def commands():
         name = guide.parent.name
         # Principles are steered by name in a prompt, and 24 more would bury the menu.
         if not name.startswith("principle-"):
-            yield name, guide.relative_to(ROOT), re.search(r"^description: .+$", guide.read_text(), re.M)[0]
+            description = re.search(r"^description: .+$", guide.read_text(), re.M)
+            if not description:
+                sys.exit(f"{guide.relative_to(ROOT)} has no description line. Nothing was changed.")
+            yield name, guide.relative_to(ROOT), description[0]
 
 
 def body(name, file, description):
@@ -77,13 +80,15 @@ def files():
 
 def ours(root):
     """Skill folders under root that this script made."""
-    return [p.parent for p in root.glob("*/SKILL.md") if MARK in p.read_text()]
+    return [p.parent for p in root.glob("*/SKILL.md") if MARK.encode() in p.read_bytes()]
 
 
 def stale():
     """Generated files that are missing, changed or left over."""
+    # The real folder's path differs between computers, so that line may differ too.
+    same = lambda text: re.sub(r"^allowed-tools: .*$", "", text, flags=re.M)
     want = files()
-    wrong = {p for p, text in want.items() if not p.exists() or p.read_text() != text}
+    wrong = {p for p, text in want.items() if not p.exists() or same(p.read_text()) != same(text)}
     left_over = {folder / "SKILL.md" for folder in ours(SKILLS)} - want.keys()
     return sorted(str(p.relative_to(ROOT)) for p in wrong | left_over)
 
@@ -94,27 +99,36 @@ def clear(root):
 
 
 def write():
+    """Rewrite plugin/skills. Returns the names skipped because the user wrote that skill."""
+    made = files()  # Built first, so a bad guide stops the run before anything is deleted.
     clear(SKILLS)
-    for path, text in files().items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+    taken = {folder.parent.name for folder in SKILLS.glob("*/SKILL.md")}
+    for path, text in made.items():
+        if path.relative_to(SKILLS).parts[0] not in taken:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+    return sorted(taken & {path.relative_to(SKILLS).parts[0] for path in made})
 
 
 def main(args):
-    if not (AGENTS / "bt-stack").exists():
-        return f"{AGENTS / 'bt-stack'} is missing. Link the stack first: pstack/docs/guide/01-setup.md"
-    if LINK.exists() and not LINK.is_symlink():
-        return f"{LINK} is a folder this script did not make. Move it, then run this again."
-    LINK.unlink(missing_ok=True)
-    if "--remove" in args:
-        return None
-    write()
-    # An earlier version of this script made /how and the rest as loose skills.
-    clear(CLAUDE)
-    clear(AGENTS)
-    CLAUDE.mkdir(parents=True, exist_ok=True)
-    LINK.symlink_to(TARGET)
-    print("ok")
+    stack = AGENTS / "bt-stack"
+    if not stack.exists():
+        return f"{stack} is missing. Link the stack first: pstack/docs/guide/01-setup.md"
+    if (LINK.exists() or LINK.is_symlink()) and not (LINK.is_symlink() and LINK.readlink() == TARGET):
+        return f"{LINK} is not from this script. Move it, then run this again."
+    remove, linked = "--remove" in args, stack.resolve() == ROOT
+    taken = [] if remove else write()
+    if remove or linked:
+        # An earlier version of this script made /how and the rest as loose skills.
+        clear(CLAUDE)
+        clear(AGENTS)
+        LINK.unlink(missing_ok=True)
+    if linked and not remove:
+        CLAUDE.mkdir(parents=True, exist_ok=True)
+        LINK.symlink_to(TARGET)
+    if taken:
+        return f"Skipped, you wrote a skill with this name in plugin/skills: {', '.join(taken)}"
+    print("ok" if remove or linked else f"Wrote plugin/skills here, not linked: {stack} is another copy.")
 
 
 if __name__ == "__main__":

@@ -83,6 +83,7 @@ class LinkCommands(unittest.TestCase):
     def test_second_run_then_remove(self):
         self.run_script()
         self.assertEqual(self.run_script().returncode, 0)
+        self.old_command("how")
         self.assertEqual(self.run_script("--remove").returncode, 0)
         self.assertEqual(list(self.claude.iterdir()), [])
         self.assertTrue((self.stack / "plugin/skills/how/SKILL.md").exists())
@@ -102,12 +103,47 @@ class LinkCommands(unittest.TestCase):
         self.assertIn("plugin/skills/how/SKILL.md", self.stale())
         self.assertIn("plugin/skills/teach/SKILL.md", self.stale())
 
-    def test_keeps_a_skill_you_wrote_in_the_plugin(self):
-        mine = self.stack / "plugin/skills/mine/SKILL.md"
-        mine.parent.mkdir()
-        mine.write_text("mine")
+    def test_keeps_skills_you_wrote_in_the_plugin(self):
+        extra, same_name = (self.stack / f"plugin/skills/{n}/SKILL.md" for n in ("mine", "how"))
+        extra.parent.mkdir()
+        for skill in (extra, same_name):
+            skill.write_text("mine")
+        out = self.run_script()
+        self.assertEqual((extra.read_text(), same_name.read_text()), ("mine", "mine"))
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("how", out.stderr)
+        self.assertTrue((self.plugin / "skills/why/SKILL.md").exists())
+
+    def test_keeps_your_own_link_with_the_plugin_name(self):
+        self.plugin.symlink_to(self.home)
+        for args in ([], ["--remove"]):
+            self.assertNotEqual(self.run_script(*args).returncode, 0)
+            self.assertEqual(self.plugin.resolve(), self.home.resolve())
+
+    def test_a_bad_guide_leaves_the_working_plugin_alone(self):
         self.run_script()
-        self.assertEqual(mine.read_text(), "mine")
+        (self.stack / "pstack/skills/broken").mkdir()
+        (self.stack / "pstack/skills/broken/GUIDE.md").write_text("no description")
+        out = self.run_script()
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("broken", out.stderr)
+        self.assertTrue((self.plugin / "skills/how/SKILL.md").exists())
+
+    def test_a_second_checkout_writes_its_files_but_links_nothing(self):
+        (self.agents / "bt-stack").unlink()
+        (self.agents / "bt-stack").symlink_to(self.home)
+        self.old_command("how")
+        shutil.rmtree(self.stack / "plugin/skills")
+        out = self.run_script()
+        self.assertIn("not linked", out.stdout)
+        self.assertTrue((self.stack / "plugin/skills/how/SKILL.md").exists())
+        self.assertTrue((self.claude / "how/SKILL.md").exists())
+        self.assertFalse(self.plugin.is_symlink())
+
+    def test_files_from_another_folder_are_not_out_of_date(self):
+        self.run_script()
+        (self.agents / "bt-stack").unlink()
+        (self.agents / "bt-stack").symlink_to(self.home)
         self.assertEqual(self.stale().strip(), "")
 
 
