@@ -1,6 +1,6 @@
 ---
 name: bt-stack
-description: The user's one entry point for all work. Loads the reply style, then only the instructions the task needs, for coding, planning, reviewing, handing off, researching or writing, and answers questions about itself. Use for /bt-stack, "bt stack", "use my stack", "grill me", or a Stop hook that says work isn't handed off.
+description: The user's one entry point for all work. Loads the reply style, then only the instructions the task needs, for coding, planning, reviewing, handing off, researching or writing, and answers questions about itself. Use for /bt-stack, "bt stack", "use my stack", or a Stop hook that says work isn't handed off.
 ---
 
 # BT stack
