@@ -1,6 +1,6 @@
 # Review bot triage
 
-Use this reference when the Babysit playbook (`../playbooks/babysit.md`) handles comments from review bots such as Claude, Codex and Copilot. The goal is not to ignore them by default. The goal is to stop treating every comment as a required code change.
+Use this reference when the Babysit playbook (`plugin/playbooks/babysit.md`) handles comments from review bots such as Claude, Codex and Copilot. The goal is not to ignore them by default. The goal is to stop treating every comment as a required code change.
 
 ## Decision rubric
 
