@@ -1,6 +1,6 @@
 # Setup bt-stack
 
-Write `~/.claude/rules/pstack-models.md`, which sets the stack's model per role. Claude Code loads every `.md` file in that folder into each new session. The file keeps its pstack name because the pstack guides look for it. Codex uses these lines only for work it sends to Claude.
+Write `~/.claude/rules/pstack-models.md`, which sets the stack's model per role. Claude Code loads every `.md` file in that folder into each new session. The file keeps its pstack name because the guides look for it. Codex uses these lines only for work it sends to Claude.
 
 ## Steps
 
@@ -26,7 +26,7 @@ A `# budget: unlimited` line becomes `large`, because no role runs above `xhigh`
 
 **(b) Apply it.** Build the working table from the defaults, and on a re-run keep any role the user changed by model, list, or alias (`inherit-parent`, `auto`). Each role has a target effort, which is its default's effort moved by the budget. `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom of the ladder stays there. Most defaults are at `xhigh`, and each budget label names where those land. Set the effort of every real model in the role, panel entries included, to the role's target. If a model does not offer that effort, use its highest one at or below the target, else mark the role as needing a choice. `inherit-parent` and `auto` do not change. So `medium` turns `opus xhigh` into `opus high` and `opus high` into `opus medium`, and `small` turns them into `opus medium` and `opus low`.
 
-**(c) Show the roles and confirm.** Show every role with its model, marking any real model not in the detected set as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below plus `inherit-parent` and `auto` (both mean: this role runs on the parent chat model) as the options. Prefer `AskUserQuestion` over free text. For panel roles (arena runners, interrogate reviewers) the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. All Claude models are one vendor, so in a Claude chat no Claude entry judges and Arena picks the base itself. An `inherit-parent` or `auto` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
+**(c) Show the roles and confirm.** Show every role with its model, marking any real model not in the detected set as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below plus `inherit-parent` and `auto` (both mean: this role runs on the parent chat model) as the options. Prefer `AskUserQuestion` over free text. For panel roles (arena runners, interrogate reviewers) the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. The judge has to come from another company than the chat's model, so these Claude entries judge only Codex chats, first entry first. A Claude chat asks a Codex model through T3 Code, and skips the judge where T3 Code is missing. An `inherit-parent` or `auto` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
 
 ### 4. Validate
 
@@ -52,7 +52,7 @@ swarm workers: opus high
 interrogate reviewers: sonnet high, opus high
 ```
 
-pstack's own panels are Fable, Opus and Gemini. Add `fable high` as a third seat when step 1 shows it works. Gemini has no seat in Claude Code.
+Add `fable high` as a third panel seat when step 1 shows it works.
 
 ### 6. Confirm
 

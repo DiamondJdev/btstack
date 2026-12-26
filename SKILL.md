@@ -14,7 +14,7 @@ Every path here is relative to this folder. The user should never have to name a
 |---|---|
 | `poteto-help`, "which skill should I use", "how do I use my stack" | `poteto-help.md` |
 | `setup-bt-stack`, choosing models or a reasoning budget | `setup-bt-stack.md` |
-| Names a skill in `pstack/skills/`, such as `sharpen` or `ketchup`. Everyday use of a word like "how", "why" or "correct" does not count | `pstack/skills/<name>/GUIDE.md`, with `apps.md` for Cursor names. `deslop` and `no-comments` are `review.md` |
+| Names a skill in `pstack/skills/`, such as `sharpen` or `ketchup`. Everyday use of a word like "how", "why" or "correct" does not count | `pstack/skills/<name>/GUIDE.md`. `deslop` and `no-comments` are `review.md`, and `unslop` is `style.md` |
 | New project, feature, redesign, "grill me", or a goal that could mean two different things | `plan.md`, then `code.md` if it is code |
 | Change, fix, debug, speed up, test or explore code | `code.md` |
 | "Review this", "what can we cut" | `review.md` |
@@ -24,6 +24,12 @@ Every path here is relative to this folder. The user should never have to name a
 | Other writing, editing, or a quick question | nothing more |
 
 3. When the kind of work changes mid-chat, read the new row's file then. Do not load coding files for work that has no code in it.
+
+In every guide:
+
+- "The **name** skill" or `/name` means `pstack/skills/<name>/GUIDE.md`.
+- To let the user pick between options, use `AskUserQuestion` in Claude Code and plain text in Codex.
+- When a step needs a tool this app does not have, skip it, say so in one line, and keep going.
 
 A specialist skill the user has installed (design, marketing, Obsidian, documents) still runs its own job. This stack sets the style around it.
 

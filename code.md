@@ -115,12 +115,24 @@ Delegation:
 You own the result. Do small work yourself. Send out work that is large, independent, or needs someone who did not write it, and check what comes back by running it.
 
 - First line of every brief: `Read <this folder's absolute path>/worker.md before anything else.` Then the goal, the scope, and the check that proves it.
+- Put file paths and earlier results in the brief. The subagent has not seen this chat.
+- Two that write at the same time each get their own worktree.
 - Give a retry to a fresh one, with the first brief and what went wrong.
 - Fan-out: `pstack/skills/swarm/GUIDE.md`. Competing attempts: `pstack/skills/arena/GUIDE.md`. Trying to break a design or a risky diff: `pstack/skills/interrogate/GUIDE.md`.
 
+### How to start one
+
+| | Claude Code | Codex |
+|---|---|---|
+| Any work | `Agent` with `subagent_type: "general-purpose"` | `spawn_agent`, then wait for it |
+| Reading only | `Agent` with `subagent_type: "Explore"` | `spawn_agent` |
+| Its own worktree | `Agent` with `isolation: "worktree"` | `git worktree add` first, then name the folder in the brief |
+
+For reading only, also write "do not edit files" in the brief, and check `git status` after. For a worktree, name the commit it starts from. In T3 Code, its own instructions about `delegate_task` win over this table.
+
 ### Model and effort
 
-Start from the role's line in `~/.claude/rules/pstack-models.md`. No line: the session's model. Keep the model, then set the effort the job needs:
+Start from the role's line in `~/.claude/rules/pstack-models.md`. `opus high` means `model: "opus"` and `effort: "high"`. No line, or a Codex subagent: leave the model out, so it runs on this chat's model. Do not retry a model that was refused. Keep the model, then set the effort the job needs:
 
 - Hardest or subtlest work: one step up, never above `xhigh`.
 - Judgment: one step down. Routine work: two steps down.
@@ -129,8 +141,4 @@ Start from the role's line in `~/.claude/rules/pstack-models.md`. No line: the s
 
 A second opinion is the same prompt on another company's model. In T3 Code, use `delegate_task` with a Codex model from a Claude chat, or a Claude model from a Codex chat. Where that is missing, use the other model on the panel line and say both came from one company.
 
-## Names inside pstack guides
-
-"The **name** skill" or `/name` means `pstack/skills/<name>/GUIDE.md`. `/deslop` and **no-comments** mean `review.md`. `control-ui` and `control-cli` are in `tools/`. Cursor tool names and features are in `apps.md`. Read it before your first subagent.
-
-An older plan file may name `superpowers` or `ponytail` skills. They are gone. Follow the plan's tasks with this file.
+`control-ui` and `control-cli` in a guide are the files in `tools/`. An older plan file may name `superpowers` or `ponytail` skills. They are gone. Follow the plan's tasks with this file.

@@ -11,13 +11,32 @@ Verdicts:
 - **Your call**: follows something you asked for.
 - **Back**: was missing, now restored.
 
+## The fork, later the same day
+
+This stack no longer takes updates from pstack. Every Cursor name was then replaced with what Claude Code and Codex use. Nothing below was dropped without a reason:
+
+| Removed or changed | Why | Where it went |
+|---|---|---|
+| `apps.md`, the table of Cursor names | No guide uses a Cursor name any more | "How to start one" in `code.md`, the notes in `SKILL.md`, and each guide |
+| The import script | No more updates to import | Gone |
+| `no-comments` guide | It started an agent, Comment Sicko, that is not here | `review.md`, with its rule about "do not remove" comments |
+| Seven one-line files that said "replaced, read X" | Links now go straight to X | Gone |
+| Cursor cloud agents | Neither app has them in this form | An agent in its own worktree on this computer. They share its ports and memory, so `swarm` says to give each its own port and limit how many run at once |
+| Cursor's own Git host commands | You use GitHub | `gh` everywhere |
+| Bugbot rules | Bugbot is Cursor's review bot | The same rules, for any review bot. The PR watcher now asks GitHub whether the author is a bot, so it sees Claude and Codex reviews |
+| Gemini seats | Claude Code and Codex cannot start one | The judge is a Codex model from a Claude chat, and the reverse, through T3 Code |
+| Guide: Custom Modes, Cursor Projects, Benny, `/make-bot-ui` | Cursor features | Rewritten for this stack, or cut for Benny and `/make-bot-ui` |
+| Clearing Cursor's own app storage in worktree cleanup | Cursor only | Gone. It now says never to clear chat logs |
+
+One bug came up on the way. The worktree cleanup script looked for chats only in Cursor's folder, so it called worktrees that Claude or Codex was using safe to delete. It now searches both apps' chats, and marks nothing safe when it finds no chats at all.
+
 ## Skills and files
 
 | Dropped or changed | Why | Verdict |
 |---|---|---|
 | `poteto-help` | Its commands no longer matched | Back, as `poteto-help.md` and `help/` |
 | `setup-pstack` | Your models were already set | Back, as `setup-bt-stack.md` |
-| Guide, 10 pages, an index and 6 pictures | Not needed to run the skills | Back, word for word, in `pstack/docs/guide/` |
+| Guide, 10 pages, an index and 6 pictures | Not needed to run the skills | Back, in `pstack/docs/guide/` |
 | 13 skills with no route: `sharpen`, `reframe`, `reflect`, `automate-me`, `blast-radius`, `correct`, `statechart`, `create-formal-verification-skill`, `maintain-formal-verification-skill`, `technical-writing`, `no-prose`, `ketchup-video`, `principle-never-block-on-the-human` | The files were copied but nothing pointed to them. An oversight | Back. Naming one now loads it, and `poteto-help` lists them |
 | `SKILL.md` renamed to `GUIDE.md` in text about new skills | A bug in the import script. `create-verification-skill` and `automate-me` would have written skills that no app loads | Back. Fixed, and `check.py` now catches it |
 | `SKILL.md` renamed to `GUIDE.md` for the copied skills | Codex would list all of them as separate skills | Replaced |
@@ -104,7 +123,7 @@ Most rules are in `style.md`. These are not:
 | Spell out arrows and abbreviations | Restored |
 | Banned words: additionally, foster, underscore, vibrant | Minor |
 
-## Cursor-to-Claude notes (`apps.md`)
+## pstack's Claude Code notes
 
 | Note | Verdict |
 |---|---|
@@ -117,4 +136,4 @@ Most rules are in `style.md`. These are not:
 
 ## Kept unchanged
 
-All 24 principles, 19 of 22 playbooks, and every other copied skill have their original steps. Only file links, the line that points to the Cursor notes, and the name of the plugin that holds `/deslop` differ. The other three playbooks: Opening a PR is `handoff.md`. Investigation and Authoring a skill are intact, but `research.md` and the `build-skill` skill are used first.
+All 24 principles, 19 of 22 playbooks, and every other copied skill have their original steps. File links, tool names, model names and folders differ. The other three playbooks: Opening a PR is `handoff.md`. Investigation and Authoring a skill are intact, but `research.md` and the `build-skill` skill are used first.

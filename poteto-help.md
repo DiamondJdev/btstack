@@ -1,12 +1,12 @@
 # Poteto help
 
-Answer the user's question about BT stack, which has pstack inside it, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a run spends real tokens, so let them send the prompt.
+Answer the user's question about BT stack, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a run spends real tokens, so let them send the prompt.
 
 A message that asks for work, such as "use my stack to fix this bug", is not a help question. Go back to [`SKILL.md`](SKILL.md) and do the work.
 
 This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. Give the user the file's absolute path on this computer.
 
-The guide pages are Lauren's own words, so they use Cursor's names. Translate before you answer: `/poteto-mode` is `/bt-stack`, any other `/name` is `/bt-stack name`, and `/setup-pstack` is `/bt-stack setup-bt-stack`. In Codex, `/bt-stack` is `$bt-stack`. [`apps.md`](apps.md) covers the rest.
+In Codex, write `$bt-stack` wherever this file or a guide page says `/bt-stack`.
 
 ## Find out what they need
 
@@ -104,9 +104,8 @@ Close calls:
 What works differently here:
 
 - `/bt-stack deslop` and `/bt-stack no-comments` are both `review.md`. `control-cli` and `control-ui` are in `tools/`.
-- `/create-skill` is the `build-skill` skill.
+- The user's own `build-skill` skill writes new skills.
 - `/loop` is built into Claude Code. Codex has none.
-- `make-bot-ui` is not here. It needs a Cursor Grok bot.
 
 ## Playbooks and principles
 
@@ -121,7 +120,7 @@ Playbooks are step lists, not skills, so they have no name to type. Describing t
 
 The Playbooks section of [`code.md`](code.md) lists them. [`handoff.md`](handoff.md) replaces Opening a PR. [Guide page 6](pstack/docs/guide/06-verify-and-ship.md) covers babysitting and landing a PR.
 
-[`plan.md`](plan.md) handles planning. It asks everything up front, gets one yes, then runs to the end. pstack has no planning skill. For work that spans phases or stacked PRs, it writes the plan with the [Multi-phase plan playbook](pstack/skills/poteto-mode/playbooks/multi-phase-plan.md). For a design question, the Prototype playbook or `/bt-stack architect` settles it in code first.
+[`plan.md`](plan.md) handles planning. It asks everything up front, gets one yes, then runs to the end. For work that spans phases or stacked PRs, it writes the plan with the [Multi-phase plan playbook](pstack/skills/poteto-mode/playbooks/multi-phase-plan.md). For a design question, the Prototype playbook or `/bt-stack architect` settles it in code first.
 
 Principles are one-rule skills that `code.md` lists and the agent reads when one applies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." `/bt-stack principle-<name>` loads one on demand. [Guide page 8](pstack/docs/guide/08-principles.md) lists them.
 
