@@ -31,10 +31,13 @@ def install(home):
     missing = [grant for grant in grants if grant not in allowed]
 
     legacy = []
+    real_agents = agents.resolve()
     for folder in (claude, agents):
         for skill in sorted(folder.glob("*/SKILL.md")):
             entry = skill.parent
-            if entry in links or (entry.is_symlink() and entry.resolve() != agents / entry.name):
+            if entry in links or not skill.is_file():
+                continue
+            if entry.is_symlink() and entry.resolve() != real_agents / entry.name:
                 continue
             if LEGACY_MARKER in skill.read_bytes():
                 legacy.append(entry)
