@@ -3,7 +3,7 @@
 | Guide says | Claude Code | Codex |
 |---|---|---|
 | `Task` | `Agent` | `spawn_agent`, then wait for it |
-| `AskQuestion` | plain text, or `AskUserQuestion` | plain text |
+| `AskQuestion` | `AskUserQuestion` | plain text |
 | todolist | the task tool if there is one, else a list in your reply | the plan tool |
 | `subagent_type: generalPurpose`, `poteto-agent`, `comment-sicko` | `general-purpose`, with the first line from `code.md` | the default agent, same first line |
 | `readonly: true` | `Explore`, plus "do not edit files" in the brief. Check `git status` after. | say "do not edit files" and check after |
