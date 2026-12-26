@@ -14,7 +14,28 @@ The installer links the same stack into both apps. In Claude Code, it allows Rea
 
 If you have older generated commands such as `/how` and `/deslop`, the installer moves their folders and links into the backup path it prints. Use `/bt-stack:how` and `/bt-stack:deslop` in Claude Code, or `$bt-stack:how` and `$bt-stack:deslop` in Codex.
 
-Start a new chat after that. Skills load when a chat starts.
+## Load the plugin and agent
+
+In Claude Code, start a session with the plugin from the BT stack checkout:
+
+```bash
+claude --plugin-dir "$PWD/plugin"
+```
+
+This adds skills such as `/bt-stack:how` and registers `bt-stack:poteto-agent` as a background delegate. Its default is Opus 5.5 at `xhigh`.
+
+In Codex, run these from the BT stack checkout:
+
+```bash
+codex plugin marketplace add "$PWD"
+codex plugin add bt-stack@bt-stack-local
+
+codex_agents_dir="${CODEX_HOME:-$HOME/.codex}/agents"
+mkdir -p "$codex_agents_dir"
+cp "$PWD/plugin/agents/poteto-agent.toml" "$codex_agents_dir/poteto-agent.toml"
+```
+
+The marketplace installs the namespaced skills. Codex reads the copied agent file and gives it the session's model and effort settings. Recopy the file after an agent update. Start a new session after setup.
 
 ## Pick your models
 

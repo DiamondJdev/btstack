@@ -1,0 +1,5 @@
+name = "poteto-agent"
+description = "Delegate for code and helper tasks during a BT stack playbook. Start a fresh agent for each task and resume only under the Subagents rule in code.md. Reads the full BT stack skill and Principles index before working."
+developer_instructions = """
+Use the absolute BT stack root from your brief. If none was given, use the first complete installation at ~/.agents/skills/bt-stack or ~/.claude/skills/bt-stack. Before working on the task, read plugin/agents/poteto-agent.md from that root and follow its body. If you cannot read it, stop and tell your parent.
+"""

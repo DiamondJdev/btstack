@@ -117,14 +117,20 @@ You own the result. Do small work yourself. Send out work that is large, indepen
 - First line of every brief: `Read <this folder's absolute path>/worker.md before anything else.` Then the goal, the scope, and the check that proves it.
 - Put file paths and earlier results in the brief. The subagent has not seen this chat.
 - Two that write at the same time each get their own worktree.
-- Give a retry to a fresh one, with the first brief and what went wrong.
+- Start a fresh agent for each task, follow-up, or retry. Include the original brief, later instructions, and the prior agent's result when they apply. Resume only when you need state that is costly to move, such as the agent's checkout, uncommitted edits, or a running process.
 - Fan-out: `plugin/skills/swarm/SKILL.md`. Competing attempts: `plugin/skills/arena/SKILL.md`. Trying to break a design or a risky diff: `plugin/skills/interrogate/SKILL.md`.
+
+### Playbook delegates
+
+For direct playbook delegates, use `bt-stack:poteto-agent` as the Claude Code `Agent` subagent type and `poteto-agent` as the Codex `spawn_agent` agent type. Set `fork_turns: "none"` in Codex when available so the agent starts with the brief. Routed skills such as swarm and interrogate choose their own agents.
+
+Give the delegate this BT stack checkout's absolute root in its brief. Give each code-writing delegate a worktree and name its base commit. When the host cannot select the custom agent, put the absolute path to `plugin/agents/poteto-agent.md` in the brief and tell the delegate to follow its body before starting. This also applies to T3 Code's `delegate_task`.
 
 ### How to start one
 
 | | Claude Code | Codex |
 |---|---|---|
-| Any work | `Agent` with `subagent_type: "general-purpose"` | `spawn_agent`, then wait for it |
+| Other delegates | `Agent` with `subagent_type: "general-purpose"` | `spawn_agent`, then wait for it |
 | Reading only | `Agent` with `subagent_type: "Explore"` | `spawn_agent` |
 | Its own worktree | `Agent` with `isolation: "worktree"` | `git worktree add` first, then name the folder in the brief |
 
@@ -132,7 +138,7 @@ For reading only, also write "do not edit files" in the brief, and check `git st
 
 ### Model and effort
 
-Start from the role's line in `~/.claude/rules/pstack-models.md`. `opus high` means `model: "opus"` and `effort: "high"`. No line, or a Codex subagent: leave the model out, so it runs on this chat's model. Do not retry a model that was refused. Keep the model, then set the effort the job needs:
+Start from the role's line in `~/.claude/rules/pstack-models.md`. `opus high` means `model: "opus"` and `effort: "high"`. Codex delegates inherit the session's model settings by default. With no role line, the Claude Code Poteto agent defaults to Opus 5.5 at `xhigh` and other delegates inherit the parent's model. For an explicit `auto` or `inherit-parent` role on Claude Code, use an inherited-model agent and give it the path to the Poteto agent instructions as above. Do not retry a model that was refused. Keep the model, then set the effort the job needs:
 
 - Hardest or subtlest work: one step up, never above `xhigh`.
 - Judgment: one step down. Routine work: two steps down.

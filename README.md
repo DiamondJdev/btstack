@@ -15,7 +15,7 @@ To pick a skill yourself, type its name: `/bt-stack:how` in Claude Code, `$bt-st
 | Coding rules and playbooks | `code.md` |
 | What gets cut in review | `plugin/skills/deslop/SKILL.md` |
 | Finishing work and PRs | `handoff.md` |
-| Rules for subagents | `worker.md` |
+| Rules for subagents | `worker.md` and [Poteto agent](plugin/agents/poteto-agent.md) |
 | Help, and prompts to copy | `plugin/skills/poteto-help/SKILL.md`, `help/` |
 | One skill | `plugin/skills/<name>/SKILL.md` |
 | One playbook | `plugin/skills/poteto-mode/playbooks/` |
@@ -31,7 +31,7 @@ Ten pages on working this way: [start here](plugin/docs/guide/README.md). Lauren
 
 ## The `plugin/` folder
 
-It is the plugin: every skill, playbook and principle, plus the guide. To add a skill, copy the shape of an existing folder there, including `agents/openai.yaml`, which keeps its description out of every Codex chat.
+The plugin holds the skills, playbooks, principles, Poteto agent, and guide. Claude Code reads `.claude-plugin/plugin.json` in the plugin folder. Codex reads the portable `plugin.json` there and registers the bundled TOML agent through its own agents directory. See the [setup guide](plugin/docs/guide/01-setup.md#load-the-plugin-and-agent). To add a skill, copy the shape of an existing folder there, including `agents/openai.yaml`, which keeps its description out of every Codex chat.
 
 The main `SKILL.md` stays outside. Inside a plugin, Codex would rename `$bt-stack` to `$bt-stack:bt-stack`.
 

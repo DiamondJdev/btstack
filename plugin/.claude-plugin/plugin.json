@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bt-stack",
-  "version": "0.1.03",
+  "version": "0.1.4",
   "description": "if you want to go fast, go deep first. bt-stack helps you write less, but higher quality code.",
   "author": {
     "name": "diamondjdev"
