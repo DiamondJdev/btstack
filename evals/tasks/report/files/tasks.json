@@ -1,0 +1,4 @@
+[
+  {"title": "Pay rent", "due": "2026-01-01", "done": false},
+  {"title": "Café order", "due": "2026-02-01", "done": true}
+]
