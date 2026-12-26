@@ -14,10 +14,16 @@ One command for everything: `/bt-stack` in Claude Code, `$bt-stack` in Codex. It
 | What gets cut in review | `review.md` |
 | Finishing work and PRs | `handoff.md` |
 | Rules for subagents | `worker.md` |
+| Help, and prompts to copy | `poteto-help.md`, `help/` |
+| Which model does what | `setup-bt-stack.md` |
 
 Run `python3 scripts/check.py` after an edit.
 
 `~/.agents/skills/bt-stack` links to this folder, so edits are live in the next chat.
+
+## Lauren's guide
+
+Ten pages on working this way, in her words: [start here](pstack/docs/guide/README.md). She wrote them for Cursor, so read `/poteto-mode` as `/bt-stack`, and `/how` as `/bt-stack how`.
 
 ## Lauren's updates
 
@@ -28,6 +34,8 @@ git clone --depth 1 https://github.com/cursor/plugins /tmp/cursor-plugins
 python3 scripts/import_pstack.py /tmp/cursor-plugins/harness/pstack/claude-code
 python3 scripts/check.py && git diff --stat
 ```
+
+What this stack changed or left out, and why: [docs/pstack-audit.md](docs/pstack-audit.md).
 
 ## Credits
 

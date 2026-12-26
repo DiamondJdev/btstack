@@ -1,6 +1,6 @@
 ---
 name: bt-stack
-description: The user's one entry point for all work. Loads the reply style, then only the instructions the task needs, for coding, planning, reviewing, handing off, researching or writing. Use for /bt-stack, "bt stack", "use my stack", "grill me", or a Stop hook that says work isn't handed off.
+description: The user's one entry point for all work. Loads the reply style, then only the instructions the task needs, for coding, planning, reviewing, handing off, researching or writing, and answers questions about itself. Use for /bt-stack, "bt stack", "use my stack", "grill me", or a Stop hook that says work isn't handed off.
 ---
 
 # BT stack
@@ -12,6 +12,9 @@ Every path here is relative to this folder. The user should never have to name a
 
 | The request | Read |
 |---|---|
+| `poteto-help`, "which skill should I use", "how do I use my stack" | `poteto-help.md` |
+| `setup-bt-stack`, choosing models or a reasoning budget | `setup-bt-stack.md` |
+| Names a skill in `pstack/skills/`, such as `sharpen` or `ketchup`. Everyday use of a word like "how", "why" or "correct" does not count | `pstack/skills/<name>/GUIDE.md`, with `apps.md` for Cursor names. `deslop` and `no-comments` are `review.md` |
 | New project, feature, redesign, "grill me", or a goal that could mean two different things | `plan.md`, then `code.md` if it is code |
 | Change, fix, debug, speed up, test or explore code | `code.md` |
 | "Review this", "what can we cut" | `review.md` |
