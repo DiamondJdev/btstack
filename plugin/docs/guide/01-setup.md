@@ -49,7 +49,9 @@ Run:
 
 The defaults are the same as the `large` budget. Code, prose, and judgment run on Opus at `xhigh` effort, and the review panels and swarm workers run at `high`. No role runs above `xhigh`. `medium` lowers each role one level and `small` lowers it two, and both spend fewer tokens.
 
-You only override what you care about. A role with no line in the rule runs on the chat's model. A rerun keeps every choice you made yourself. Claude Code uses these lines for its subagents. Codex runs its own subagents on the chat's model, and uses the lines only for work it sends to Claude.
+You only override what you care about. A role with no line in the rule runs on the chat's model. A rerun keeps every choice you made yourself. Claude Code uses these lines for its subagents. Codex runs its own subagents on the chat's model, and uses the lines only for work it sends to Claude and for `codex:` entries.
+
+In T3 Code, a role can also run on a Codex model from a Claude chat. Setup lists the Codex models you have and writes your pick as `codex:<model id> <effort>`. It also offers one for each review panel and for the arena judge.
 
 You might be wondering what `inherit-parent` and `auto` do. Set a role to either one and its subagents run on the chat's model. Both mean the same thing, and neither is a model name. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/bt-stack:swarm` worker unless a race names a model for each arm.
 
