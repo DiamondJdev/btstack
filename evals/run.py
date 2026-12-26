@@ -44,23 +44,26 @@ def make_repo(task, repo, arm, stack):
         subprocess.run(["tar", "x"], cwd=repo, input=tar, check=True)
     else:
         shutil.copytree(task / "files", repo, dirs_exist_ok=True)
-    git(repo, "init", "-qb", "main"); git(repo, "add", "-A"); git(repo, "commit", "-qm", "Initial commit")
+    git(repo, "init", "-qb", "main")
+    git(repo, "add", "-A"); git(repo, "commit", "-qm", "Initial commit")
+    with open(repo / ".git/info/exclude", "a") as f:
+        f.write(".claude\n__pycache__\n")
     git(repo, "config", "user.name", "dev"); git(repo, "config", "user.email", "dev@example.com")
     if arm == "bt-stack":
         shutil.copytree(stack, repo / ".claude/skills/bt-stack")
-        (repo / ".claude/rules").mkdir()
+        (repo / ".claude/rules").mkdir(parents=True, exist_ok=True)
         for rule in RULES:
             if rule.exists():
                 shutil.copy(rule, repo / ".claude/rules")
-        with open(repo / ".git/info/exclude", "a") as f:
-            f.write(".claude\n")
 
 
 def changed_tree(repo):
     """The checkout holding the work: the repo itself, a worktree, or a clone beside it."""
     base = git(repo, "rev-list", "--max-parents=0", "main").strip()
     trees = [Path(l[9:]) for l in git(repo, "worktree", "list", "--porcelain").splitlines() if l.startswith("worktree ")]
-    for tree in [*trees, *(p.parent for p in repo.parent.glob("*/.git"))]:
+    trees += [p.parent for p in repo.parent.glob("*/.git")]
+    # The repo itself comes last: when work is elsewhere, what is left here is scraps.
+    for tree in [*(t for t in trees if t != repo and t.exists()), repo]:
         git(tree, "add", "-AN")
         if diff := git(tree, "diff", base):
             return tree, diff
@@ -68,7 +71,12 @@ def changed_tree(repo):
 
 
 def read_log(text):
-    events = [json.loads(l) for l in text.splitlines() if l.startswith("{")]
+    events = []
+    for line in text.split("\n"):
+        try:
+            events.append(json.loads(line))
+        except ValueError:
+            pass  # a warning, or a line cut off by the time limit
     calls = [b for e in events if e["type"] == "assistant" for b in e["message"]["content"] if b["type"] == "tool_use"]
     named = {g.split("bt-stack/")[-1] for c in calls for g in re.findall(r"[\w./-]+\.md", json.dumps(c["input"]))}
     guides = {g for g in named if g != "README.md" and (STACK / g).exists()}
@@ -76,8 +84,8 @@ def read_log(text):
     return result, sorted(guides), sum(c["name"] == "Agent" for c in calls)
 
 
-def one_run(task, arm, n, out, model, stack):
-    repo = out / f"{'ab'[ARMS.index(arm)]}{n}-{task.name}" / task.name
+def one_run(folder, task, arm, model, stack):
+    repo = folder / task.name
     make_repo(task, repo, arm, stack)
     prompt = (task / "prompt.md").read_text().strip()
     cmd = ["claude", "-p", ("/bt-stack " if arm == "bt-stack" else "") + prompt, "--model", model, "--setting-sources", "project",
@@ -90,7 +98,7 @@ def one_run(task, arm, n, out, model, stack):
     except subprocess.TimeoutExpired as e:
         log = (e.stdout or b"").decode()
     (repo.parent / "log.jsonl").write_text(log)
-    return grade(repo.parent)
+    return grade(folder)
 
 
 def grade(folder):
@@ -101,15 +109,29 @@ def grade(folder):
     tree, diff = changed_tree(repo)
     graded = sh([sys.executable, "-B", "-c", PRELUDE, task / "check.py"], tree, input=reply, timeout=60)
     failed = [l for l in graded.stdout.splitlines() if l] or (["check crashed: " + graded.stderr[-200:]] if graded.returncode else [])
-    if (tree / "tests").exists() and sh([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-t", "."], tree).returncode:
+    if (task / "files/tests").exists() and sh([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-t", "."], tree, timeout=60).returncode:
         failed.append("project tests")
     if result.get("subtype") != "success":
         failed.append(f"run ended: {result.get('subtype', 'timeout')}")
     added = [l for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++")]
-    return {"task": task.name, "arm": arm, "n": int(n), "failed": failed, "usd": result.get("total_cost_usd", 0),
-            "seconds": round(result.get("duration_ms", 0) / 1000), "lines_added": len(added),
+    return {"task": task.name, "arm": arm, "n": int(n), "failed": failed, "usd": result.get("total_cost_usd"),
+            "seconds": round(result["duration_ms"] / 1000) if result else None, "lines_added": len(added),
             "tests_added": sum("def test" in l for l in added), "agents": agents, "reply_words": len(reply.split()),
             "guides": guides, "denied": len(result.get("permission_denials", [])), "dir": str(repo.parent)}
+
+
+def safely(job, folder, *args):
+    """One broken run becomes a failed row, so the rest of a paid batch still gets its table."""
+    try:
+        return job(folder, *args)
+    except Exception as e:
+        letter, n, name = re.fullmatch(r"([ab])(\d+)-(.+)", folder.name).groups()
+        return {"task": name, "arm": ARMS["ab".index(letter)], "n": int(n), "failed": [f"could not grade: {e!r}"], "usd": None,
+                "seconds": None, "lines_added": None, "tests_added": None, "agents": None, "dir": str(folder)}
+
+
+def show(value, form):
+    return "unknown" if value is None else form.format(value)
 
 
 def table(rows):
@@ -118,9 +140,9 @@ def table(rows):
         for arm in ARMS:
             got = [r for r in rows if (r["task"], r["arm"]) == (task, arm)]
             if got:
-                mid = lambda key: statistics.median(r[key] for r in got)
-                print(f"| {task} | {arm} | {sum(not r['failed'] for r in got)} of {len(got)} | ${mid('usd'):.2f} | {mid('seconds'):.0f} s "
-                      f"| {mid('lines_added'):.0f} | {mid('tests_added'):.0f} | {mid('agents'):.0f} |")
+                mid = lambda key: statistics.median(known) if (known := [r[key] for r in got if r[key] is not None]) else None
+                print(f"| {task} | {arm} | {sum(not r['failed'] for r in got)} of {len(got)} | {show(mid('usd'), '${:.2f}')} | {show(mid('seconds'), '{:.0f} s')} "
+                      f"| {show(mid('lines_added'), '{:.0f}')} | {show(mid('tests_added'), '{:.0f}')} | {show(mid('agents'), '{:.0f}')} |")
 
 
 def main():
@@ -132,7 +154,7 @@ def main():
     p.add_argument("--regrade", type=Path, metavar="FOLDER")
     args = p.parse_args()
     if args.regrade:
-        rows = [grade(log.parent) for log in sorted(args.regrade.resolve().glob("*/log.jsonl"))]
+        rows = [safely(grade, log.parent) for log in sorted(args.regrade.resolve().glob("*/log.jsonl"))]
         for row in rows:
             if row["failed"]:
                 print(f"{row['task']} {row['arm']} #{row['n']}: {'; '.join(row['failed'])}")
@@ -145,11 +167,12 @@ def main():
     shutil.copytree(STACK, stack, ignore=shutil.ignore_patterns(".git", "evals", "node_modules", "__pycache__"))
     rows = []
     with ThreadPoolExecutor(args.jobs) as pool, open(out / "results.jsonl", "w") as f:
-        jobs = [pool.submit(one_run, t, arm, n, out, args.model, stack) for n in range(1, args.runs + 1) for t in tasks for arm in ARMS]
+        jobs = [pool.submit(safely, one_run, out / f"{'ab'[ARMS.index(arm)]}{n}-{t.name}", t, arm, args.model, stack)
+                for n in range(1, args.runs + 1) for t in tasks for arm in ARMS]
         for job in as_completed(jobs):
             rows.append(row := job.result())
             f.write(json.dumps(row) + "\n"); f.flush()
-            print(f"{row['task']} {row['arm']} #{row['n']}: {'; '.join(row['failed']) or 'pass'} (${row['usd']:.2f}, {row['seconds']} s)", flush=True)
+            print(f"{row['task']} {row['arm']} #{row['n']}: {'; '.join(row['failed']) or 'pass'} ({show(row['usd'], '${:.2f}')}, {show(row['seconds'], '{} s')})", flush=True)
     table(rows)
 
 

@@ -48,7 +48,7 @@ The stack is meant to stay on for the whole chat. Mid-chat, "new task" makes it 
 
 ## Pick a skill
 
-The default answer is `/bt-stack` with no skill name. It runs most of the others when its steps need them. Name a skill directly when the user wants more or less of something than the playbook gives. The user types `/<name>` or `/bt-stack <name>`, such as `/how do refunds work`. A missing `/<name>` means `scripts/link_commands.py` has not run on this computer. Read the skill before you recommend it, and give one example prompt.
+The default answer is `/bt-stack` with no skill name. It runs most of the others when its steps need them. Name a skill directly when the user wants more or less of something than the playbook gives. The user types `/<name>` or `/bt-stack <name>`, such as `/how do refunds work`. `grill me` and `lean review` work only after `/bt-stack`. Any other missing `/<name>` means `scripts/link_commands.py` has not run on this computer. Read the skill before you recommend it, and give one example prompt.
 
 | The user wants to | Skill |
 |---|---|

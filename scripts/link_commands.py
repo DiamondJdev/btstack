@@ -14,11 +14,12 @@ MARK = "<!-- made by bt-stack/scripts/link_commands.py -->"
 # Names Lauren's pstack docs use for files that moved in this stack.
 MOVED = {
     "poteto-mode": ("SKILL.md", "Same as bt-stack."),
+    "setup-bt-stack": ("setup-bt-stack.md", "Choose the stack's models and reasoning budget."),
     "poteto-help": ("poteto-help.md", "Ask how to use BT stack or which skill fits."),
     "setup-pstack": ("setup-bt-stack.md", "Choose the stack's models and reasoning budget."),
     "unslop": ("style.md", "Clean AI tells out of prose."),
     "deslop": ("review.md", "Find what a diff can lose."),
-    "no-comments": ("review.md", "Strip comments that do not earn their place."),
+    "no-comments": ("review.md", "Strip comments that do not earn their place. Use only the `comment:` and `silenced:` findings."),
 }
 
 
@@ -34,6 +35,8 @@ def commands():
 
 
 def body(name, file, description):
+    skip = "" if file == "SKILL.md" else " Skip its routing table, because the user already picked."
+    job = f" The job: {MOVED[name][1]}" if name in MOVED else ""
     return f"""---
 name: {name}
 {description}
@@ -41,12 +44,14 @@ disable-model-invocation: true
 allowed-tools: Read(/{STACK}/**), Read(/{STACK.resolve()}/**)
 ---
 {MARK}
-1. If this chat has not loaded bt-stack yet, read `{STACK}/SKILL.md` and `{STACK}/style.md`. Skip its routing table, because the user already picked.
-2. Read `{STACK / file}` and run its steps on what the user typed after the name. When it says to start a subagent, the user is asking you for that subagent.
+1. If this chat has not loaded bt-stack yet, read `{STACK}/SKILL.md` and `{STACK}/style.md`.{skip}
+2. Read `{STACK / file}` and run its steps on what the user typed after the name. When it says to start a subagent, the user is asking you for that subagent.{job}
 """
 
 
 def ours(folder):
+    if folder.is_symlink() and not folder.exists():
+        return folder.readlink() == Path("../../.agents/skills") / folder.name
     skill = folder / "SKILL.md"
     return skill.is_file() and MARK in skill.read_text()
 

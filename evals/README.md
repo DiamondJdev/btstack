@@ -6,7 +6,7 @@
 python3 evals/run.py --runs 3 --model opus
 ```
 
-It uses your Claude plan. The run below cost $12.63 at API prices and took about 5 minutes. For a cheap check, add `--only refund --runs 1`.
+It uses your Claude plan. The run below cost $12.63 at API prices and took a few minutes. For a cheap check, add `--only refund --runs 1`.
 
 ## Results, 2026-12-26
 
@@ -29,6 +29,7 @@ Reading the replies showed two things the checks do not score:
 
 ## Limits
 
+- A run that hits the 20 minute limit counts as failed, and its cost shows as unknown.
 - Three runs per cell shows large differences only.
 - The coding tasks are tiny repos. Nothing here tests a long or cross-cutting change, which is what the stack is for.
 - The repos have no GitHub remote, so opening a PR is not measured.

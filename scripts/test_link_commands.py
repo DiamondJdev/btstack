@@ -1,5 +1,5 @@
 """Run: python3 scripts/test_link_commands.py"""
-import os, subprocess, sys, tempfile, unittest
+import os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("link_commands.py")
@@ -45,6 +45,21 @@ class LinkCommands(unittest.TestCase):
         self.assertIn("teach", out.stderr)
         self.assertEqual((self.agents / "teach/SKILL.md").read_text(), "mine")
         self.assertEqual((self.claude / "teach/SKILL.md").read_text(), "mine")
+        self.assertTrue((self.claude / "how/SKILL.md").exists())
+
+    def test_moved_names_say_what_they_do(self):
+        self.run_script()
+        read = lambda name: (self.claude / name / "SKILL.md").read_text().split("---")[2]
+        self.assertNotIn("routing table", read("poteto-mode"))
+        self.assertIn("routing table", read("how"))
+        self.assertNotEqual(read("deslop"), read("no-comments"))
+        self.assertIn("`comment:`", read("no-comments"))
+        self.assertTrue((self.claude / "setup-bt-stack").exists())
+
+    def test_repairs_its_own_broken_link(self):
+        self.run_script()
+        shutil.rmtree(self.agents / "how")
+        self.assertEqual(self.run_script().returncode, 0)
         self.assertTrue((self.claude / "how/SKILL.md").exists())
 
     def test_remove_takes_out_only_what_it_made(self):
