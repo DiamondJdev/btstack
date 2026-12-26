@@ -79,7 +79,7 @@ The default answer is `/bt-stack` with no skill name. It runs most of the others
 | Have different models review a diff and try to break it | [`interrogate`](../interrogate/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`typescript-best-practices`](../typescript-best-practices/SKILL.md) |
-| Strip comments before review, with a fresh reviewer when the diff is over about 50 lines | [`no-comments`](../deslop/SKILL.md) |
+| Strip comments before review, with a fresh reviewer when the diff is over about 50 lines | [`deslop`](../deslop/SKILL.md) |
 | Clean AI tells out of prose | [`unslop`](../unslop/SKILL.md). It is always on |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`technical-writing`](../technical-writing/SKILL.md) |
 | Hear the last reply again in plain words | [`bro`](../bro/SKILL.md) |
