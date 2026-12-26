@@ -4,16 +4,15 @@ In this page you link the folder, pick which models the stack uses, and run your
 
 ## Link the folder
 
-BT stack is one folder on your computer. Codex finds it through a link in `~/.agents/skills`, and Claude Code through a link in `~/.claude/skills`. Both links point at the same files, so one edit changes both apps. On a new computer, copy the folder over and run this inside it:
+Run this from the BT stack folder on a new install or after upgrading:
 
 ```bash
-mkdir -p ~/.agents/skills ~/.claude/skills
-ln -s "$PWD" ~/.agents/skills/bt-stack
-ln -s ../../.agents/skills/bt-stack ~/.claude/skills/bt-stack
-ln -s ../../.agents/skills/bt-stack/plugin ~/.claude/skills/bt-stack-commands
+python3 scripts/install.py
 ```
 
-The last line adds the plugin that lets you type each skill by name in Claude Code, such as `/bt-stack:how` or `/bt-stack:architect`. Codex finds those names through the first link.
+The installer links the same stack into both apps. In Claude Code, it allows Read on the stack folder and its links so commands can open shared instructions in default permission mode. It preserves your other Claude settings.
+
+If you have older generated commands such as `/how` and `/deslop`, the installer moves their folders and links into the backup path it prints. Use `/bt-stack:how` and `/bt-stack:deslop` in Claude Code, or `$bt-stack:how` and `$bt-stack:deslop` in Codex.
 
 Start a new chat after that. Skills load when a chat starts.
 
