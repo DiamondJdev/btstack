@@ -14,12 +14,13 @@ Every path here is relative to this folder. The user should never have to name a
 |---|---|
 | `poteto-help`, "which skill should I use", "how do I use my stack" | `poteto-help.md` |
 | `setup-bt-stack`, choosing models or a reasoning budget | `setup-bt-stack.md` |
-| Names a skill in `pstack/skills/`, such as `sharpen` or `ketchup`. Everyday use of a word like "how", "why" or "correct" does not count | `pstack/skills/<name>/GUIDE.md`. `deslop` and `no-comments` are `review.md`, and `unslop` is `style.md` |
+| Names a skill in `pstack/skills/`, such as `sharpen` or `ketchup`. Everyday use of a word like "correct" does not count | `pstack/skills/<name>/GUIDE.md`. `deslop` and `no-comments` are `review.md`, and `unslop` is `style.md` |
+| About a codebase: how it works or where code should live (`how`), why it is that way (`why`), "teach me" (`teach`), "where did I leave off" (`recall`) | `pstack/skills/<name>/GUIDE.md`. Run its steps, even when you could answer without them |
 | New project, feature, redesign, "grill me", or a goal that could mean two different things | `plan.md`, then `code.md` if it is code |
 | Change, fix, debug, speed up, test or explore code | `code.md` |
 | "Review this", "what can we cut" | `review.md` |
 | Finish, wrap up, commit, open a PR, or the handoff Stop hook | `handoff.md` |
-| Facts, comparisons, recommendations, "how does X work", "why is it like this" | `research.md` |
+| Facts, comparisons, recommendations, and how or why questions with no code behind them | `research.md` |
 | Writing or reviewing docs, a README, an RFC or a guide | `pstack/skills/technical-writing/GUIDE.md`. Where it and `style.md` differ, `style.md` wins |
 | Other writing, editing, or a quick question | nothing more |
 
@@ -28,6 +29,7 @@ Every path here is relative to this folder. The user should never have to name a
 In every guide:
 
 - "The **name** skill" or `/name` means `pstack/skills/<name>/GUIDE.md`.
+- When a guide says to start a subagent, the user is asking you for that subagent. Start it, even when you could do the step yourself.
 - To let the user pick between options, use `AskUserQuestion` in Claude Code and plain text in Codex.
 - When a step needs a tool this app does not have, skip it, say so in one line, and keep going.
 
