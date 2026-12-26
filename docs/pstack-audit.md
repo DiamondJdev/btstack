@@ -39,8 +39,8 @@ One bug came up on the way. The worktree cleanup script looked for chats only in
 | Guide, 10 pages, an index and 6 pictures | Not needed to run the skills | Back, in `pstack/docs/guide/` |
 | 13 skills with no route: `sharpen`, `reframe`, `reflect`, `automate-me`, `blast-radius`, `correct`, `statechart`, `create-formal-verification-skill`, `maintain-formal-verification-skill`, `technical-writing`, `no-prose`, `ketchup-video`, `principle-never-block-on-the-human` | The files were copied but nothing pointed to them. An oversight | Back. Naming one now loads it, and `poteto-help` lists them |
 | `SKILL.md` renamed to `GUIDE.md` in text about new skills | A bug in the import script. `create-verification-skill` and `automate-me` would have written skills that no app loads | Back. Fixed, and `check.py` now catches it |
-| `SKILL.md` renamed to `GUIDE.md` for the copied skills | Codex would list all of them as separate skills | Replaced |
-| Typing `/pstack:how` and so on | You asked for one command | Your call. Type `/bt-stack how` |
+| `SKILL.md` renamed to `GUIDE.md` for the copied skills | Codex would add every description to every chat | Replaced. The typed names point at the `GUIDE.md` files |
+| Typing `/pstack:how` and so on | You asked for one command, then for both | Back, as `/how`. `scripts/link_commands.py` makes the names |
 | `make-bot-ui` | Uses Cursor's `update_state` and webhooks | Not usable |
 | Benny, the Slack bug-report automation | Runs on Cursor Automations | Not usable |
 | `poteto-agent` | A wrapper that tells a subagent to read poteto-mode | Replaced by `worker.md` |

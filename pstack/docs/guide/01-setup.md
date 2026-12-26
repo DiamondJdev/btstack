@@ -10,7 +10,10 @@ BT stack is one folder on your computer. Codex finds it through a link in `~/.ag
 mkdir -p ~/.agents/skills ~/.claude/skills
 ln -s "$PWD" ~/.agents/skills/bt-stack
 ln -s ../../.agents/skills/bt-stack ~/.claude/skills/bt-stack
+python3 scripts/link_commands.py
 ```
+
+The last line lets you type each skill by name, such as `/how` or `/architect`. It skips any name you already use. `python3 scripts/link_commands.py --remove` takes them out again.
 
 Start a new chat after that. Skills load when a chat starts.
 

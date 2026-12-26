@@ -2,7 +2,7 @@
 
 BT stack works best when you stop micromanaging the agent. You describe what you want and how you'll know it's done. `/bt-stack` picks the playbook, runs the other skills as the steps need them, and shows you the evidence. This guide teaches that habit with realistic prompts.
 
-In Codex, type `$bt-stack` wherever these pages say `/bt-stack`.
+In Codex, type `$bt-stack` wherever these pages say `/bt-stack`. `/bt-stack how` and `/how` do the same thing, for every skill except the principles.
 
 Here's what you'll learn:
 
