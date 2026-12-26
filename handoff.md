@@ -9,7 +9,7 @@ Answer in one line and stop, with no tool calls, if any of these is true:
 - The task isn't done. Say what you are waiting for.
 - You changed no files in this chat. The changes were already there.
 - The user said no PR, no commit, or "not now", and nothing has finished since.
-- Another agent gave you this task and did not tell you to open a PR. Say "Delegate: no handoff". If it did tell you, `worker.md` says which steps to follow.
+- Another agent gave you this task and did not tell you to open a PR. Say "Delegate: no handoff", then repeat your whole report, because your parent sees only your last message. If it did tell you, `worker.md` says which steps to follow.
 
 ## 2. Clean up
 
