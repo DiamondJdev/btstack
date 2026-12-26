@@ -1,0 +1,40 @@
+---
+name: bt-stack
+description: The user's one entry point for all work. Loads the reply style, then only the instructions the task needs, for coding, planning, reviewing, handing off, researching or writing. Use for /bt-stack, "bt stack", "use my stack", "grill me", or a Stop hook that says work isn't handed off.
+---
+
+# BT stack
+
+Every path here is relative to this folder. The user should never have to name a file or a skill. You pick.
+
+1. Read `style.md`. It covers every reply and all prose, for the whole chat.
+2. Match the request to the first row that fits and read that file before you act.
+
+| The request | Read |
+|---|---|
+| New project, feature, redesign, "grill me", or a goal that could mean two different things | `plan.md`, then `code.md` if it is code |
+| Change, fix, debug, speed up, test or explore code | `code.md` |
+| "Review this", "what can we cut" | `review.md` |
+| Finish, wrap up, commit, open a PR, or the handoff Stop hook | `handoff.md` |
+| Facts, comparisons, recommendations, "how does X work", "why is it like this" | `research.md` |
+| Writing, editing, or a quick question | nothing more |
+
+3. When the kind of work changes mid-chat, read the new row's file then. Do not load coding files for work that has no code in it.
+
+A specialist skill the user has installed (design, marketing, Obsidian, documents) still runs its own job. This stack sets the style around it.
+
+## When to ask
+
+After the goal is agreed, keep going until it is done and proven. Commits, pushes, PRs, tickets and team chat need no yes.
+
+Always ask before something that cannot be undone:
+
+- a merge to the default branch, or a deploy
+- deleting data, or files you did not make
+- a force-push to a shared branch
+- an email or message to a customer or anyone outside the team
+- spending money, or making something public
+
+A limit in the user's message beats this list. "No PR" means no PR.
+
+When you could ask or find out, find out. Read the code, run it, or build a throwaway version.

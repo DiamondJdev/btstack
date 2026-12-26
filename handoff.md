@@ -1,0 +1,65 @@
+# Hand off finished work
+
+Docs current, reviews done, proof in hand, PR open. No approval step. Merging is the user's.
+
+## 1. Is there anything to hand off?
+
+Answer in one line and stop, with no tool calls, if any of these is true:
+
+- The task isn't done. Say what you are waiting for.
+- You changed no files in this chat. The changes were already there.
+- The user said no PR, no commit, or "not now", and nothing has finished since.
+- Another agent gave you this task. Say "Delegate: no handoff".
+
+## 2. Clean up
+
+`<base>` is `origin/HEAD` if set, else `main` or `master`. Read `git diff <base>...HEAD` and `git status`.
+
+- Only this task's files go in. Leave changes you did not make where they are, and mention them.
+- One PR is one task. Two tasks means two branches.
+- Update any README, `docs/`, CLAUDE.md or comment that this work made wrong.
+- No secrets in the diff.
+
+## 3. Review
+
+Skip to step 4 if every changed file is a doc.
+
+1. **Lean first**, per `review.md`, and apply the cuts that hold. Cutting comes first so the next review sees the final code.
+2. **Then `code-review`**, args `medium <branch>`. If changes are uncommitted, args `medium`. In Codex or another app without that skill, use `delegate_task` with a Claude model in this checkout: "You are a review delegate. In `<cwd>`, run the `code-review` skill with args `<args>`. Change no files. Return its output exactly as reported." Never replace it with your own read.
+3. Fix every finding in files or behavior this work changed, then rerun the affected tests. A review that couldn't run gets reported, not skipped quietly.
+4. Risky diffs (auth, money, data, concurrency) also get `pstack/skills/interrogate/GUIDE.md`.
+
+## 4. Prove it
+
+Run the project's tests, build and lint. Use the change the way a user would, at the final commit. A failure gets fixed or goes in the PR as failing.
+
+## 5. Out-of-scope problems
+
+Never fix them in this branch. One item each: what is wrong, `file:line`, a suggested branch.
+
+- **T3 Code** (`t3_thread_launch` exists): run `echo $T3CODE_THREAD_ID`. If it starts with `mcp:launch:`, or the Stop hook said an agent launched this thread, launch nothing. Otherwise launch up to 3 threads per chat, each with a worktree on `origin/<default>` and `startFromOrigin: true`.
+- **Claude desktop** (`start_session` exists): one session each, on a new branch.
+- **Anywhere else**: list them in your reply.
+
+## 6. Commit and open the PR
+
+1. On the default branch, make a branch first. Never push to the default branch.
+2. Small commits that each work. A bug's failing test comes before its fix. `<type>: <description>`, type one of feat, fix, refactor, docs, test, chore, perf, ci.
+3. No GitHub remote: stop after the commit and say so.
+4. Push with `-u`. If the branch has a PR, update it. If not, open one that is ready for review, not a draft. In T3 Code, link it with `link_pull_request`.
+
+The PR title follows the commit format. The body takes one minute to read, under 40 lines, in `style.md` prose. Drop empty sections:
+
+- **Why**: the problem, and what is true now
+- **What changed**: a few lines
+- **Tradeoffs**: only what a reviewer would ask about
+- **Blast radius**: what else this could break, and how you know it didn't
+- **Verification**: what you ran and what it showed, and what you did not run
+- **Review**: what each review found and what you did about it, counts plus anything left open
+- **Follow-ups**: the out-of-scope items and where each went
+
+Long logs and full review output go in a PR comment, linked from the body.
+
+## 7. Reply
+
+The PR link, what works now, the proof, and anything still open. End with the one thing only the user can do, usually the merge.
