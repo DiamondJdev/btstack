@@ -21,24 +21,24 @@ Infer the need from the message and the conversation. A named situation, such as
 Check the state that changes the answer, and mention it only when it does:
 
 - No `~/.claude/rules/pstack-models.md` means setup hasn't run, so every role uses the session's model.
-- No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/bt-stack create-verification-skill` when the question is about proving a change works.
-- No formal verification skill in the project means no property is checked past what tests reach. Mention `/bt-stack create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `/bt-stack maintain-formal-verification-skill` if the question touches that code.
+- No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/bt-stack:create-verification-skill` when the question is about proving a change works.
+- No formal verification skill in the project means no property is checked past what tests reach. Mention `/bt-stack:create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `/bt-stack:maintain-formal-verification-skill` if the question touches that code.
 
 When the model rule is missing and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is also unclear, ask both questions together. Offer two choices:
 
-- Now: give them `/bt-stack setup-bt-stack` to type, and answer their question too.
-- Later: answer their question, and add one line saying every role uses the session's model until they run `/bt-stack setup-bt-stack`.
+- Now: give them `/bt-stack:setup-bt-stack` to type, and answer their question too.
+- Later: answer their question, and add one line saying every role uses the session's model until they run `/bt-stack:setup-bt-stack`.
 
 ## Get set up
 
 BT stack is one folder, linked into `~/.agents/skills` for Codex and `~/.claude/skills` for Claude Code. Edits to it are live in the next chat. [`README.md`](README.md) says which file to edit for what.
 
-1. Run [`/bt-stack setup-bt-stack`](setup-bt-stack.md) once to choose models. It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
+1. Run [`/bt-stack:setup-bt-stack`](setup-bt-stack.md) once to choose models. It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 2. Start a real task with `/bt-stack`, a goal, and a check that can pass or fail.
 
 If the user forgets the command, the rule in `~/.claude/rules/common/bt-stack.md` (Claude Code) or `~/.codex/AGENTS.md` (Codex) loads the stack anyway. Offer to word their first prompt with them, per [`help/prompting.md`](help/prompting.md).
 
-If cost is the worry, say where the tokens go and how to spend fewer. The stack spends extra tokens on subagents, review panels, and the code review it runs on every finished change. Rerun `/bt-stack setup-bt-stack` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on a cheaper one. A shorter panel list runs fewer subagents, one for each entry.
+If cost is the worry, say where the tokens go and how to spend fewer. The stack spends extra tokens on subagents, review panels, and the code review it runs on every finished change. Rerun `/bt-stack:setup-bt-stack` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on a cheaper one. A shorter panel list runs fewer subagents, one for each entry.
 
 ## Start a task
 
@@ -48,7 +48,7 @@ The stack is meant to stay on for the whole chat. Mid-chat, "new task" makes it 
 
 ## Pick a skill
 
-The default answer is `/bt-stack` with no skill name. It runs most of the others when its steps need them. Name a skill directly when the user wants more or less of something than the playbook gives. The user types `/<name>` or `/bt-stack <name>`, such as `/how do refunds work`. `grill me` and `lean review` work only after `/bt-stack`. Any other missing `/<name>` means `scripts/link_commands.py` has not run on this computer. Read the skill before you recommend it, and give one example prompt.
+The default answer is `/bt-stack` with no skill name. It runs most of the others when its steps need them. Name a skill directly when the user wants more or less of something than the playbook gives. The user types `/bt-stack:<name>`, such as `/bt-stack:how do refunds work`. `grill me` and `lean review` have no name to type, so they go after `/bt-stack`. If any other `/bt-stack:<name>` is missing, `scripts/link_commands.py` has not run on this computer. Read the skill before you recommend it, and give one example prompt.
 
 | The user wants to | Skill |
 |---|---|
@@ -63,7 +63,7 @@ The default answer is `/bt-stack` with no skill name. It runs most of the others
 | Understand a change or subsystem, explained plainly | [`teach`](pstack/skills/teach/GUIDE.md) |
 | Catch up on their own recent work on a topic | [`recall`](pstack/skills/recall/GUIDE.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`ketchup`](pstack/skills/ketchup/GUIDE.md) |
-| Catch up like `/bt-stack ketchup`, in a short subtitled video of slides, with the waiting calls as text under it | [`ketchup-video`](pstack/skills/ketchup-video/GUIDE.md) |
+| Catch up like `/bt-stack:ketchup`, in a short subtitled video of slides, with the waiting calls as text under it | [`ketchup-video`](pstack/skills/ketchup-video/GUIDE.md) |
 | Know what a small diff could break outside itself | [`blast-radius`](pstack/skills/blast-radius/GUIDE.md) |
 | Settle types and module shape before code that crosses a function boundary | [`architect`](pstack/skills/architect/GUIDE.md) |
 | Get several attempts at one brief, merged into the best one | [`arena`](pstack/skills/arena/GUIDE.md) |
@@ -94,16 +94,16 @@ If a directory in `pstack/skills/` is missing from the table, read its frontmatt
 
 Close calls:
 
-- `/bt-stack how` explains what the code does. `/bt-stack why` explains the reasons. `/bt-stack teach` runs one or both and explains the result plainly.
-- `/bt-stack arena` gives every worker the same brief and merges the best parts. `/bt-stack swarm` splits work into slices or a race and returns one report.
-- `/bt-stack interrogate` reviews the diff. `/bt-stack blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
-- `/bt-stack recall` rebuilds context across recent chats. `/bt-stack ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
-- `/bt-stack figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
-- `/bt-stack correct` starts from recurring agent mistakes and encodes fixes. `/bt-stack no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
+- `/bt-stack:how` explains what the code does. `/bt-stack:why` explains the reasons. `/bt-stack:teach` runs one or both and explains the result plainly.
+- `/bt-stack:arena` gives every worker the same brief and merges the best parts. `/bt-stack:swarm` splits work into slices or a race and returns one report.
+- `/bt-stack:interrogate` reviews the diff. `/bt-stack:blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
+- `/bt-stack:recall` rebuilds context across recent chats. `/bt-stack:ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
+- `/bt-stack:figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
+- `/bt-stack:correct` starts from recurring agent mistakes and encodes fixes. `/bt-stack:no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
 What works differently here:
 
-- `/bt-stack deslop` and `/bt-stack no-comments` are both `review.md`. `control-cli` and `control-ui` are in `tools/`.
+- `/bt-stack:deslop` and `/bt-stack:no-comments` are both `review.md`. `control-cli` and `control-ui` are in `tools/`.
 - The user's own `build-skill` skill writes new skills.
 - `/loop` is built into Claude Code. Codex has none.
 
@@ -120,7 +120,7 @@ Playbooks are step lists, not skills, so they have no name to type. Describing t
 
 The Playbooks section of [`code.md`](code.md) lists them. [`handoff.md`](handoff.md) replaces Opening a PR. [Guide page 6](pstack/docs/guide/06-verify-and-ship.md) covers babysitting and landing a PR.
 
-[`plan.md`](plan.md) handles planning. It asks everything up front, gets one yes, then runs to the end. For work that spans phases or stacked PRs, it writes the plan with the [Multi-phase plan playbook](pstack/skills/poteto-mode/playbooks/multi-phase-plan.md). For a design question, the Prototype playbook or `/bt-stack architect` settles it in code first.
+[`plan.md`](plan.md) handles planning. It asks everything up front, gets one yes, then runs to the end. For work that spans phases or stacked PRs, it writes the plan with the [Multi-phase plan playbook](pstack/skills/poteto-mode/playbooks/multi-phase-plan.md). For a design question, the Prototype playbook or `/bt-stack:architect` settles it in code first.
 
 Principles are one-rule skills that `code.md` lists and the agent reads when one applies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." `/bt-stack principle-<name>` loads one on demand. [Guide page 8](pstack/docs/guide/08-principles.md) lists them.
 
@@ -130,7 +130,7 @@ Principles are one-rule skills that `code.md` lists and the agent reads when one
 |---|---|
 | The stack stopped applying after many turns | Type `/bt-stack` again. |
 | A question got treated as the next step of the last task | Say "new task". |
-| A new model choice had no effect | The rule from `/bt-stack setup-bt-stack` applies to new chats. Start one. |
+| A new model choice had no effect | The rule from `/bt-stack:setup-bt-stack` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Name it: `/bt-stack <name>`. The stack doesn't run every skill. |
 | Parallel agents overwrote each other | Give each agent its own worktree. |

@@ -13,7 +13,7 @@ ln -s ../../.agents/skills/bt-stack ~/.claude/skills/bt-stack
 python3 scripts/link_commands.py
 ```
 
-The last line lets you type each skill by name, such as `/how` or `/architect`. It skips any name you already use. `python3 scripts/link_commands.py --remove` takes them out again.
+The last line adds the plugin that lets you type each skill by name, such as `/bt-stack:how` or `/bt-stack:architect`. `python3 scripts/link_commands.py --remove` takes the plugin out of Claude Code.
 
 Start a new chat after that. Skills load when a chat starts.
 
@@ -22,26 +22,26 @@ Start a new chat after that. Skills load when a chat starts.
 Run:
 
 ```text
-/bt-stack setup-bt-stack
+/bt-stack:setup-bt-stack
 ```
 
-[`/bt-stack setup-bt-stack`](../../../setup-bt-stack.md) detects the models you have access to, asks for a reasoning budget, shows you each role (code delegates, judgment, the review panels), and asks what you want. Answer the questions. It writes `~/.claude/rules/pstack-models.md`, a small rule the skills read.
+[`/bt-stack:setup-bt-stack`](../../../setup-bt-stack.md) detects the models you have access to, asks for a reasoning budget, shows you each role (code delegates, judgment, the review panels), and asks what you want. Answer the questions. It writes `~/.claude/rules/pstack-models.md`, a small rule the skills read.
 
 The defaults are the same as the `large` budget. Code, prose, and judgment run on Opus at `xhigh` effort, and the review panels and swarm workers run at `high`. No role runs above `xhigh`. `medium` lowers each role one level and `small` lowers it two, and both spend fewer tokens.
 
 You only override what you care about. A role with no line in the rule runs on the chat's model. A rerun keeps every choice you made yourself. Claude Code uses these lines for its subagents. Codex runs its own subagents on the chat's model, and uses the lines only for work it sends to Claude.
 
-You might be wondering what `inherit-parent` and `auto` do. Set a role to either one and its subagents run on the chat's model. Both mean the same thing, and neither is a model name. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/bt-stack swarm` worker unless a race names a model for each arm.
+You might be wondering what `inherit-parent` and `auto` do. Set a role to either one and its subagents run on the chat's model. Both mean the same thing, and neither is a model name. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/bt-stack:swarm` worker unless a race names a model for each arm.
 
 ## Accept the verification offers, or don't
 
-At the end of setup, `/bt-stack setup-bt-stack` looks for a way to prove app behavior in your project, either a `verify-*` skill or an existing harness. If it finds neither, it offers once to generate one with [`/bt-stack create-verification-skill`](../../skills/create-verification-skill/GUIDE.md).
+At the end of setup, `/bt-stack:setup-bt-stack` looks for a way to prove app behavior in your project, either a `verify-*` skill or an existing harness. If it finds neither, it offers once to generate one with [`/bt-stack:create-verification-skill`](../../skills/create-verification-skill/GUIDE.md).
 
-Say yes and it writes `.agents/skills/verify-<app>/`, linked into `.claude/skills/`, a project-local skill that teaches agents to drive your app the way a user does. It proves the skill works once before handing it over. Say no and setup moves on. You can run `/bt-stack create-verification-skill` yourself any time. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers it in depth.
+Say yes and it writes `.agents/skills/verify-<app>/`, linked into `.claude/skills/`, a project-local skill that teaches agents to drive your app the way a user does. It proves the skill works once before handing it over. Say no and setup moves on. You can run `/bt-stack:create-verification-skill` yourself any time. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers it in depth.
 
 If you're new to this, say yes. An agent that can check its own work keeps going until the check passes. An agent that can't hands every result back to you to check by hand. Of everything in this guide, the verification skill pays off the most.
 
-Then setup offers once to generate a formal verification skill with [`/bt-stack create-formal-verification-skill`](../../skills/create-formal-verification-skill/GUIDE.md), unless the project already has one. Tests check the cases someone thought to write. A formal verification skill checks one key property of your code, such as "a job never runs twice at once", in every case within a stated scope. Say yes when your code has concurrency, retries, a state machine, or a parser, where a bug is costly and tests rarely reach the case that breaks. Otherwise say no, and run it later if that changes. [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers it.
+Then setup offers once to generate a formal verification skill with [`/bt-stack:create-formal-verification-skill`](../../skills/create-formal-verification-skill/GUIDE.md), unless the project already has one. Tests check the cases someone thought to write. A formal verification skill checks one key property of your code, such as "a job never runs twice at once", in every case within a stated scope. Say yes when your code has concurrency, retries, a state machine, or a parser, where a bug is costly and tests rarely reach the case that breaks. Otherwise say no, and run it later if that changes. [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers it.
 
 After setup, start a new chat. The model rule applies to new sessions.
 
@@ -49,7 +49,7 @@ After setup, start a new chat. The model rule applies to new sessions.
 
 BT stack spends extra tokens on subagents and review panels. That's the price of the rigor. To spend fewer:
 
-- Rerun `/bt-stack setup-bt-stack` and pick a smaller reasoning budget or cheaper models. A strong model in the main chat with cheaper, faster models in the code roles is a good split.
+- Rerun `/bt-stack:setup-bt-stack` and pick a smaller reasoning budget or cheaper models. A strong model in the main chat with cheaper, faster models in the code roles is a good split.
 - Set a role to `auto` or `inherit-parent` so it runs on the chat's own model.
 - Shorten a panel list. Each entry runs one subagent.
 - Save `/bt-stack` for work that needs rigor. A small, obvious edit doesn't.

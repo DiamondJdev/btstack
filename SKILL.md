@@ -28,7 +28,7 @@ Every path here is relative to this folder. The user should never have to name a
 
 In every guide:
 
-- "The **name** skill" or `/name` means `pstack/skills/<name>/GUIDE.md`.
+- "The **name** skill", `/name` or `/bt-stack:name` means `pstack/skills/<name>/GUIDE.md`.
 - When a guide says to start a subagent, the user is asking you for that subagent. Start it, even when you could do the step yourself.
 - To let the user pick between options, use `AskUserQuestion` in Claude Code and plain text in Codex.
 - When a step needs a tool this app does not have, skip it, say so in one line, and keep going.

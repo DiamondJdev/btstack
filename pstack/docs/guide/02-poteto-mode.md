@@ -64,23 +64,23 @@ For a noisy report, such as a long thread or a vague bug, make the restatement t
 /bt-stack read this thread. restate the underlying issue in your own words, in plain english. don't change any code yet.
 ```
 
-A misreading shows up in the restatement, before any code exists. Correct it there, and it costs you one message instead of one wrong fix. For the restatement alone, with no playbook, run [`/bt-stack in-your-own-words`](../../skills/in-your-own-words/GUIDE.md). It restates what the agent thinks your goals are and what problem you're trying to solve.
+A misreading shows up in the restatement, before any code exists. Correct it there, and it costs you one message instead of one wrong fix. For the restatement alone, with no playbook, run [`/bt-stack:in-your-own-words`](../../skills/in-your-own-words/GUIDE.md). It restates what the agent thinks your goals are and what problem you're trying to solve.
 
-When you're unsure whether a prompt is aimed right, run [`/bt-stack sharpen`](../../skills/sharpen/GUIDE.md) on it before you send it:
+When you're unsure whether a prompt is aimed right, run [`/bt-stack:sharpen`](../../skills/sharpen/GUIDE.md) on it before you send it:
 
 ```text
-/bt-stack sharpen write a migration guide for the v2 config format.
+/bt-stack:sharpen write a migration guide for the v2 config format.
 ```
 
 The agent says what a top professional would do that you didn't ask for, the rawest material they would start from, the methods and tools they would use, and what other than you or the agent would show the result is right. Then it rewrites your prompt to ask for exactly that, deeper but not bigger. The rewrite asks the agent to prototype any choice an experiment can settle and to recommend an option from what it observed, and it leaves product and preference choices to you. It doesn't do the task. Read the rewrite, then send it, for example with `/bt-stack`.
 
-When you can't name what you're after, run [`/bt-stack reframe`](../../skills/reframe/GUIDE.md) on your own description and files first:
+When you can't name what you're after, run [`/bt-stack:reframe`](../../skills/reframe/GUIDE.md) on your own description and files first:
 
 ```text
-/bt-stack reframe the settings page saves some fields right away and others only on submit, and people lose edits.
+/bt-stack:reframe the settings page saves some fields right away and others only on submit, and people lose edits.
 ```
 
-The agent gives 8 to 12 expert terms, ranked by how much each would change what you build. Each comes with the part of your description it names, a real project that uses it, with the link checked, and what it lets you ask an agent for. It also borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, and says where each analogy breaks. Then it rewrites your description with the new words. Send the rewrite, or run `/bt-stack sharpen` on it.
+The agent gives 8 to 12 expert terms, ranked by how much each would change what you build. Each comes with the part of your description it names, a real project that uses it, with the link checked, and what it lets you ask an agent for. It also borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, and says where each analogy breaks. Then it rewrites your description with the new words. Send the rewrite, or run `/bt-stack:sharpen` on it.
 
 ## Follow up short
 
@@ -136,9 +136,9 @@ When you step away, say what done means and go:
 /bt-stack im stepping away. keep going until the migration check reports zero old callers. log your decisions.
 ```
 
-Work you'll review later routes through [`/bt-stack figure-it-out`](../../skills/figure-it-out/GUIDE.md), which designs the run's phases and keeps a [`/bt-stack show-me-your-work`](../../skills/show-me-your-work/GUIDE.md) decision log. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
+Work you'll review later routes through [`/bt-stack:figure-it-out`](../../skills/figure-it-out/GUIDE.md), which designs the run's phases and keeps a [`/bt-stack:show-me-your-work`](../../skills/show-me-your-work/GUIDE.md) decision log. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
 
-**Pitfall:** don't enumerate skills in your prompt ("use /bt-stack architect, then /bt-stack arena, then /bt-stack interrogate..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
+**Pitfall:** don't enumerate skills in your prompt ("use /bt-stack:architect, then /bt-stack:arena, then /bt-stack:interrogate..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
 
 Read [`SKILL.md`](../../../SKILL.md) and [`code.md`](../../../code.md) for the full routing rules.
 

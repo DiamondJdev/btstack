@@ -3,12 +3,16 @@
 import re, sys
 from pathlib import Path
 
+import link_commands
+
 ROOT = Path(__file__).resolve().parent.parent
 PLAYBOOKS = ROOT / "pstack/skills/poteto-mode/playbooks"
 errors = []
 
-extra = [p for p in ROOT.rglob("SKILL.md") if p != ROOT / "SKILL.md"]
+extra = [p for p in ROOT.rglob("SKILL.md") if p != ROOT / "SKILL.md" and ROOT / "plugin/skills" not in p.parents]
 errors += [f"nested SKILL.md shows up as its own skill: {p.relative_to(ROOT)}" for p in extra]
+
+errors += [f"{p}: out of date, run scripts/link_commands.py" for p in link_commands.stale()]
 
 own = [p for d in ("", "tools", "help") for p in (ROOT / d).glob("*.md")]
 for page in own:

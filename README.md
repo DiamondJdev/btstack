@@ -2,7 +2,7 @@
 
 One command for everything: `/bt-stack` in Claude Code, `$bt-stack` in Codex. It loads the reply style, then only what the task needs.
 
-To pick a skill yourself, type its name: `/how` in Claude Code, `$how` in Codex. The names match [Lauren's pstack docs](https://github.com/cursor/plugins/tree/main/pstack), so `/poteto-mode`, `/unslop` and `/no-comments` work too. Principles are the exception: use `/bt-stack principle-<name>`.
+To pick a skill yourself, type `/bt-stack:how` in Claude Code or `$bt-stack:how` in Codex. The names match [Lauren's pstack docs](https://github.com/cursor/plugins/tree/main/pstack), so `/bt-stack:poteto-mode`, `/bt-stack:unslop` and `/bt-stack:no-comments` work too. Principles are the exception: use `/bt-stack principle-<name>`.
 
 ## Where things are
 
@@ -19,11 +19,11 @@ To pick a skill yourself, type its name: `/how` in Claude Code, `$how` in Codex.
 | Help, and prompts to copy | `poteto-help.md`, `help/` |
 | One skill or playbook | `pstack/skills/` |
 | Which model does what | `setup-bt-stack.md` |
-| Which skills you can type by name | `scripts/link_commands.py`. Rerun it after you add, rename or delete a guide |
+| Which skills you can type by name | `scripts/link_commands.py`. It writes `plugin/skills/`. Rerun it after you add, rename or delete a guide, or change its description |
 
 Run `python3 scripts/check.py` after an edit. To see whether an edit helps, run `python3 evals/run.py`: [how it works](evals/README.md).
 
-`~/.agents/skills/bt-stack` links to this folder, so edits are live in the next chat.
+`~/.agents/skills/bt-stack` links to this folder, so edits are live in the next chat. `plugin/` is the Claude Code plugin behind the `/bt-stack:` names. It sits in its own folder because a plugin at the top level would rename `$bt-stack` to `$bt-stack:bt-stack` in Codex.
 
 ## The guide
 

@@ -4,33 +4,33 @@ This stack is yours, so every file in it can change. [`README.md`](../../../READ
 
 Start smaller than you think. You don't need many skills on day one. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.
 
-## Generate your own mode with `/bt-stack automate-me`
+## Generate your own mode with `/bt-stack:automate-me`
 
 ```text
-/bt-stack automate-me
+/bt-stack:automate-me
 ```
 
-You don't describe your style, because [`/bt-stack automate-me`](../../skills/automate-me/GUIDE.md) reads it out of your history. It reads your recent Claude Code and Codex chats in this project for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. It drafts `~/.agents/skills/<your-name>-mode/SKILL.md` through your `build-skill` skill, links it for Claude Code, checks the draft against [`style.md`](../../../style.md), and opens a PR from a worktree so you review it like any other change.
+You don't describe your style, because [`/bt-stack:automate-me`](../../skills/automate-me/GUIDE.md) reads it out of your history. It reads your recent Claude Code and Codex chats in this project for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. It drafts `~/.agents/skills/<your-name>-mode/SKILL.md` through your `build-skill` skill, links it for Claude Code, checks the draft against [`style.md`](../../../style.md), and opens a PR from a worktree so you review it like any other change.
 
 Run it again whenever your habits drift:
 
 ```text
-/bt-stack automate-me update my mode skill with everything since its last edit
+/bt-stack:automate-me update my mode skill with everything since its last edit
 ```
 
 Update mode mines only the history since the skill last changed. It keeps rules you haven't contradicted, revises the ones with new evidence, and adds sections only for new patterns.
 
-## Capture a session's lessons with `/bt-stack reflect`
+## Capture a session's lessons with `/bt-stack:reflect`
 
 Right after a task that taught you something, run:
 
 ```text
-/bt-stack reflect that took way too long. capture what we learned so the next run doesn't repeat it.
+/bt-stack:reflect that took way too long. capture what we learned so the next run doesn't repeat it.
 ```
 
-[`/bt-stack reflect`](../../skills/reflect/GUIDE.md) reads the transcript, keeps only lessons that would change a future agent's work, and sorts the proposals into `Accepted`, `Rejected`, and `Backlog`. It waits for your approval before any skill changes. Approve a proposal only if it would change a future decision. One weird session is an anecdote, not a rule.
+[`/bt-stack:reflect`](../../skills/reflect/GUIDE.md) reads the transcript, keeps only lessons that would change a future agent's work, and sorts the proposals into `Accepted`, `Rejected`, and `Backlog`. It waits for your approval before any skill changes. Approve a proposal only if it would change a future decision. One weird session is an anecdote, not a rule.
 
-## Fix the environment with `/bt-stack correct`
+## Fix the environment with `/bt-stack:correct`
 
 When you correct agents for the same mistake again and again, the fix belongs in the repo, not in your next prompt. Rank the options by how well they hold:
 
@@ -39,25 +39,25 @@ When you correct agents for the same mistake again and again, the fix belongs in
 3. Catch it with a test.
 4. Write it down as a doc or agent rule. Nothing fails when an agent skips a rule, so this comes last.
 
-Human review isn't on the list. A reviewer who must catch the same mistake on every PR is the problem this fixes. [`/bt-stack correct`](../../skills/correct/GUIDE.md) does the work:
+Human review isn't on the list. A reviewer who must catch the same mistake on every PR is the problem this fixes. [`/bt-stack:correct`](../../skills/correct/GUIDE.md) does the work:
 
 ```text
-/bt-stack correct agents keep calling the database client directly instead of going through the repository layer
+/bt-stack:correct agents keep calling the database client directly instead of going through the repository layer
 ```
 
 It reads recent commits, reverts, review comments, and comments that explain workarounds, then groups the mistakes into classes. A class counts once it has happened twice. It fixes the most frequent classes one commit each, at the highest level that works, and proves each new check fails on a real past mistake. It also keeps a table in the agent instruction file that pairs each rule with what enforces it, so a rule that nothing enforces shows up as a repeat. The reply lists each class with its evidence, the level chosen, and why a higher level didn't work.
 
-Run it with no argument and it finds the classes from history on its own. `/bt-stack reflect` and `/bt-stack correct` split the work. `/bt-stack reflect` improves skills from one session. `/bt-stack correct` changes the repo so a mistake class can't come back. Pair it with `/bt-stack architect` when the fix is a new boundary. [Run many projects in parallel](./07-overnight.md#run-many-projects-in-parallel) has a prompt that does both across a whole repo.
+Run it with no argument and it finds the classes from history on its own. `/bt-stack:reflect` and `/bt-stack:correct` split the work. `/bt-stack:reflect` improves skills from one session. `/bt-stack:correct` changes the repo so a mistake class can't come back. Pair it with `/bt-stack:architect` when the fix is a new boundary. [Run many projects in parallel](./07-overnight.md#run-many-projects-in-parallel) has a prompt that does both across a whole repo.
 
-## Prune agent-facing prose with `/bt-stack no-prose`
+## Prune agent-facing prose with `/bt-stack:no-prose`
 
 ```text
-/bt-stack no-prose
+/bt-stack:no-prose
 ```
 
-[`/bt-stack no-prose`](../../skills/no-prose/GUIDE.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/**`, `.claude/skills/**`, `.agents/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
+[`/bt-stack:no-prose`](../../skills/no-prose/GUIDE.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/**`, `.claude/skills/**`, `.agents/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
 
-`/bt-stack correct` and `/bt-stack no-prose` split the work. `/bt-stack correct` starts from recurring agent mistakes and encodes fixes. `/bt-stack no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
+`/bt-stack:correct` and `/bt-stack:no-prose` split the work. `/bt-stack:correct` starts from recurring agent mistakes and encodes fixes. `/bt-stack:no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
 ## Author a focused skill
 
@@ -69,17 +69,17 @@ When you already know the workflow you want to capture:
 
 Writing a skill matches the [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md), which uses your `build-skill` skill, checks the frontmatter and links, and ships the result through the [handoff steps](../../../handoff.md). Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
 
-Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/bt-stack create-verification-skill`](../../skills/create-verification-skill/GUIDE.md) and [`/bt-stack maintain-verification-skill`](../../skills/maintain-verification-skill/GUIDE.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/bt-stack create-formal-verification-skill`](../../skills/create-formal-verification-skill/GUIDE.md) and [`/bt-stack maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/GUIDE.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
+Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/bt-stack:create-verification-skill`](../../skills/create-verification-skill/GUIDE.md) and [`/bt-stack:maintain-verification-skill`](../../skills/maintain-verification-skill/GUIDE.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/bt-stack:create-formal-verification-skill`](../../skills/create-formal-verification-skill/GUIDE.md) and [`/bt-stack:maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/GUIDE.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
 
-## Write docs to a standard with `/bt-stack technical-writing`
+## Write docs to a standard with `/bt-stack:technical-writing`
 
 Skills aren't the only prose you ship. For docs, RFCs, readmes, PR descriptions, and commit messages:
 
 ```text
-/bt-stack technical-writing review the readme changes
+/bt-stack:technical-writing review the readme changes
 ```
 
-[`/bt-stack technical-writing`](../../skills/technical-writing/GUIDE.md) applies a layered standard. Its goal is prose that a tired engineer understands on the first read. It picks the document's mode first (tutorial, how-to, reference, or explanation), then works sentence by sentence: who does what, one thought per sentence, nothing readable two ways. Use it to review what you or an agent just wrote, or name it up front when you ask for a doc.
+[`/bt-stack:technical-writing`](../../skills/technical-writing/GUIDE.md) applies a layered standard. Its goal is prose that a tired engineer understands on the first read. It picks the document's mode first (tutorial, how-to, reference, or explanation), then works sentence by sentence: who does what, one thought per sentence, nothing readable two ways. Use it to review what you or an agent just wrote, or name it up front when you ask for a doc.
 
 ## Test a skill change blind
 
