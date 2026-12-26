@@ -1,6 +1,6 @@
 ---
 name: bt-stack
-description: The user's one entry point for all work. Loads the reply style, then only the instructions the task needs, for coding, planning, reviewing, handing off, researching or writing, and answers questions about itself. Use for /bt-stack, "bt stack", "use my stack", or a Stop hook that says work isn't handed off.
+description: The user's one entry point for all work. Loads the reply style, then only the instructions the task needs, for coding, planning, reviewing, handing off, researching or writing, and answers questions about itself. Use for /bt-stack, "bt stack" or "use my stack"
 ---
 
 # BT stack
@@ -19,7 +19,7 @@ Every path here is relative to this folder. The user should never have to name a
 | New project, feature, redesign, "grill me", or a goal that could mean two different things | `plan.md`, then `code.md` if it is code |
 | Change, fix, debug, speed up, test or explore code | `code.md` |
 | "Review this", "what can we cut" | `plugin/skills/deslop/SKILL.md` |
-| Finish, wrap up, commit, open a PR, or the handoff Stop hook | `handoff.md` |
+| Finish, wrap up, commit, open a PR | `handoff.md` |
 | Facts, comparisons, recommendations, and how or why questions with no code behind them | `research.md` |
 | Writing or reviewing docs, a README, an RFC or a guide | `plugin/skills/technical-writing/SKILL.md`. Where it and the **unslop** skill differ, **unslop** wins |
 | Other writing, editing, or a quick question | nothing more |
