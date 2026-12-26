@@ -38,10 +38,11 @@ def body(name, file, description):
 name: {name}
 {description}
 disable-model-invocation: true
+allowed-tools: Read(/{STACK}/**), Read(/{STACK.resolve()}/**)
 ---
 {MARK}
 1. If this chat has not loaded bt-stack yet, read `{STACK}/SKILL.md` and `{STACK}/style.md`. Skip its routing table, because the user already picked.
-2. Read `{STACK / file}` and follow it for what the user typed after the name.
+2. Read `{STACK / file}` and run its steps on what the user typed after the name. When it says to start a subagent, the user is asking you for that subagent.
 """
 
 
