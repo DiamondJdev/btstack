@@ -11,5 +11,3 @@ Read-only. The result is an answer with sources, not a change.
 7. Stop when another source would not change the answer.
 
 Reply with the answer, then the reasons, then what is still unknown. Link each claim to its source. Mark what you measured, what a source says, and what you infer. Give a pick when the user is choosing. Disagree when the evidence does.
-
-For code questions: `pstack/skills/how/GUIDE.md` for how it works, `pstack/skills/why/GUIDE.md` for why it was built that way, `pstack/skills/teach/GUIDE.md` when the user wants to really understand it, `pstack/skills/recall/GUIDE.md` for "where did I leave off".

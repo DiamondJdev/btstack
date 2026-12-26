@@ -1,26 +1,41 @@
 #!/usr/bin/env python3
-"""Fail if the stack points at a file that is not there, or Codex/Claude would list more than one skill."""
+"""Fail if the stack points at a file that is not there, or a skill would not load the way it should."""
 import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PLAYBOOKS = ROOT / "pstack/skills/poteto-mode/playbooks"
+PLAYBOOKS = ROOT / "plugin/skills/poteto-mode/playbooks"
 errors = []
 
-extra = [p for p in ROOT.rglob("SKILL.md") if p != ROOT / "SKILL.md"]
-errors += [f"nested SKILL.md shows up as its own skill: {p.relative_to(ROOT)}" for p in extra]
+SKILLS = ROOT / "plugin/skills"
+extra = [p for p in ROOT.rglob("SKILL.md") if p != ROOT / "SKILL.md" and p.parent.parent != SKILLS]
+errors += [f"SKILL.md outside plugin/skills: {p.relative_to(ROOT)}" for p in extra]
+skills = sorted(SKILLS.glob("*/SKILL.md"))
+errors += [f"no SKILL.md: {d.relative_to(ROOT)}" for d in SKILLS.iterdir() if d.is_dir() and d.name != "poteto-mode" and not (d / "SKILL.md").exists()]
+for page in skills:
+    head = page.read_text().split("---")[1]
+    for line in (f"name: {page.parent.name}\n", "description: ", "disable-model-invocation: true"):
+        if line not in head:
+            errors.append(f"{page.relative_to(ROOT)}: frontmatter needs {line.strip()}")
+    # Codex ignores disable-model-invocation. Without this file every chat pays for the description.
+    yaml = page.parent / "agents/openai.yaml"
+    if not yaml.exists() or "allow_implicit_invocation: false" not in yaml.read_text():
+        errors.append(f"{yaml.relative_to(ROOT)}: needs allow_implicit_invocation: false")
 
 own = [p for d in ("", "tools", "help") for p in (ROOT / d).glob("*.md")]
 for page in own:
-    for ref in re.findall(r"`((?:pstack|tools|scripts|licenses)/[^`\s<>*]+|[a-z-]+\.md)`", page.read_text()):
+    for ref in re.findall(r"`((?:plugin|tools|scripts|licenses)/[^`\s<>*]+|[a-z-]+\.md)`", page.read_text()):
         if not any((base / ref).exists() for base in (ROOT, PLAYBOOKS)):
             errors.append(f"{page.name}: missing {ref}")
-# Examples inside these guides link to files that belong to the reader's project.
-for page in (ROOT / "pstack").rglob("GUIDE.md"):
+for page in SKILLS.rglob("*.md"):
+    for ref in re.findall(r"`((?:plugin|tools)/[^`\s<>*]+)`", page.read_text()):
+        if not (ROOT / ref).exists():
+            errors.append(f"{page.relative_to(ROOT)}: missing {ref}")
+    # Other links here are examples that point into the reader's project.
     for ref in re.findall(r"\]\((\.\./[^)#\s]+)", page.read_text()):
         if not (page.parent / ref).exists():
             errors.append(f"{page.relative_to(ROOT)}: broken link {ref}")
-guide = list((ROOT / "pstack/docs/guide").glob("*.md"))
+guide = list((ROOT / "plugin/docs/guide").glob("*.md"))
 for page in own + guide:
     for ref in re.findall(r"\]\(([^)#\s]+)", page.read_text()):
         if not ref.startswith("http") and not (page.parent / ref).exists():
@@ -32,13 +47,9 @@ for page in own + guide:
         target = page.parent / file if file else page
         if not file.startswith("http") and target.exists() and tag not in anchors(target.read_text()):
             errors.append(f"{page.relative_to(ROOT)}: broken heading link {file}#{tag}")
-# A skill the reader creates must be named SKILL.md, or no app loads it.
-for page in (ROOT / "pstack").rglob("*.md"):
-    if re.search(r"skills/[^\s)`]*GUIDE\.md", re.sub(r"\]\([^)]*\)", "", page.read_text())):
-        errors.append(f"{page.relative_to(ROOT)}: tells the reader to create a GUIDE.md skill")
 # A name alone does not tell an agent when a principle applies.
 code = (ROOT / "code.md").read_text()
-for folder in (ROOT / "pstack/skills").glob("principle-*"):
+for folder in (SKILLS).glob("principle-*"):
     if not re.search(rf"^- `{folder.name.removeprefix('principle-')}`: \S", code, re.M):
         errors.append(f"code.md: does not say when {folder.name} applies")
 # This stack runs in Claude Code and Codex only.
@@ -47,7 +58,7 @@ cursor = re.compile(r"\bCursor\b|\.cursor\b|cursor-|\.mdc\b|\bAskQuestion|genera
                     r"cloud_base_branch|cloud agent|update_state|Custom Mode|create-skill\b|comment-sicko|poteto-agent|\*\*poteto-mode\*\*")
 skip = {ROOT / "README.md", ROOT / "docs/pstack-audit.md", ROOT / "scripts/check.py"}
 for page in [p for ext in ("md", "sh", "ts", "json") for p in ROOT.rglob(f"*.{ext}")]:
-    if page in skip or "node_modules" in page.parts or "licenses" in page.parts:
+    if page in skip or page.is_relative_to(ROOT / "docs/blogs") or "node_modules" in page.parts or "licenses" in page.parts:
         continue
     for n, line in enumerate(page.read_text().splitlines(), 1):
         if found := cursor.search(line):

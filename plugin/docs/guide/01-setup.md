@@ -1,0 +1,68 @@
+# Set up BT stack
+
+In this page you link the folder, pick which models the stack uses, and run your first task.
+
+## Link the folder
+
+Run this from the BT stack folder on a new install or after upgrading:
+
+```bash
+python3 scripts/install.py
+```
+
+The installer links the same stack into both apps. In Claude Code, it allows Read on the stack folder and its links so commands can open shared instructions in default permission mode. It preserves your other Claude settings.
+
+If you have older generated commands such as `/how` and `/deslop`, the installer moves their folders and links into the backup path it prints. Use `/bt-stack:how` and `/bt-stack:deslop` in Claude Code, or `$bt-stack:how` and `$bt-stack:deslop` in Codex.
+
+Start a new chat after that. Skills load when a chat starts.
+
+## Pick your models
+
+Run:
+
+```text
+/bt-stack:setup-bt-stack
+```
+
+[`/bt-stack:setup-bt-stack`](../../skills/setup-bt-stack/SKILL.md) detects the models you have access to, asks for a reasoning budget, shows you each role (code delegates, judgment, the review panels), and asks what you want. Answer the questions. It writes `~/.claude/rules/pstack-models.md`, a small rule the skills read.
+
+The defaults are the same as the `large` budget. Code, prose, and judgment run on Opus at `xhigh` effort, and the review panels and swarm workers run at `high`. No role runs above `xhigh`. `medium` lowers each role one level and `small` lowers it two, and both spend fewer tokens.
+
+You only override what you care about. A role with no line in the rule runs on the chat's model. A rerun keeps every choice you made yourself. Claude Code uses these lines for its subagents. Codex runs its own subagents on the chat's model, and uses the lines only for work it sends to Claude.
+
+You might be wondering what `inherit-parent` and `auto` do. Set a role to either one and its subagents run on the chat's model. Both mean the same thing, and neither is a model name. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/bt-stack:swarm` worker unless a race names a model for each arm.
+
+## Accept the verification offers, or don't
+
+At the end of setup, `/bt-stack:setup-bt-stack` looks for a way to prove app behavior in your project, either a `verify-*` skill or an existing harness. If it finds neither, it offers once to generate one with [`/bt-stack:create-verification-skill`](../../skills/create-verification-skill/SKILL.md).
+
+Say yes and it writes `.agents/skills/verify-<app>/`, linked into `.claude/skills/`, a project-local skill that teaches agents to drive your app the way a user does. It proves the skill works once before handing it over. Say no and setup moves on. You can run `/bt-stack:create-verification-skill` yourself any time. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers it in depth.
+
+If you're new to this, say yes. An agent that can check its own work keeps going until the check passes. An agent that can't hands every result back to you to check by hand. Of everything in this guide, the verification skill pays off the most.
+
+Then setup offers once to generate a formal verification skill with [`/bt-stack:create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md), unless the project already has one. Tests check the cases someone thought to write. A formal verification skill checks one key property of your code, such as "a job never runs twice at once", in every case within a stated scope. Say yes when your code has concurrency, retries, a state machine, or a parser, where a bug is costly and tests rarely reach the case that breaks. Otherwise say no, and run it later if that changes. [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers it.
+
+After setup, start a new chat. The model rule applies to new sessions.
+
+## Keep the cost in check
+
+BT stack spends extra tokens on subagents and review panels. That's the price of the rigor. To spend fewer:
+
+- Rerun `/bt-stack:setup-bt-stack` and pick a smaller reasoning budget or cheaper models. A strong model in the main chat with cheaper, faster models in the code roles is a good split.
+- Set a role to `auto` or `inherit-parent` so it runs on the chat's own model.
+- Shorten a panel list. Each entry runs one subagent.
+- Save `/bt-stack` for work that needs rigor. A small, obvious edit doesn't.
+
+## Run your first task
+
+Pick something real but small, and describe it the way you'd describe it to a colleague:
+
+```text
+/bt-stack add a --json flag to this command. text output stays byte-identical. verify both.
+```
+
+Watch the task list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
+
+From here you can type normal follow-ups. The stack is meant to stay on for the whole chat. If it fades after many turns, type `/bt-stack` again. If you forget to type it at the start, the rule in `~/.claude/rules/common/bt-stack.md` (Claude Code) or `~/.codex/AGENTS.md` (Codex) loads it.
+
+Next: [Route work through `/bt-stack`](./02-poteto-mode.md).
