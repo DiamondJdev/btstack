@@ -18,11 +18,12 @@ Read enough around the diff to know what already exists. Tag each finding:
 - `yagni:` an interface with one implementation, a layer with one caller, a setting nobody sets
 - `shrink:` the same logic in fewer lines. Show them.
 - `guard:` a check or try/catch for something that cannot happen on a trusted path, or an `any` that hides a type error
+- `silenced:` an `eslint-disable`, `@ts-ignore`, `@ts-expect-error` or similar. Look up the rule. If it catches real bugs, fix the code and drop the line. Keep it only when the rule is wrong here or about style.
 - `nest:` depth that early returns remove
 - `comment:` one that repeats the code, marks a section, or excuses a workaround. A workaround comment means fix the code.
 - `trace:` a reader has to hop through layers or remember hidden state to follow it
 
-Leave alone: input checks at the edges, error handling that prevents data loss, security, accessibility, the test that proves the change, license headers, public API docs, `ponytail:` notes, and comments about outside behavior we cannot change.
+Leave alone: input checks at the edges, error handling that prevents data loss, security, accessibility, the test that proves the change, license headers, public API docs, `ponytail:` notes, links to an issue or RFC that explain a limit code cannot show, and comments about outside behavior we cannot change.
 
 One line each: `<file>:L<line>: <tag> <what goes>. <what replaces it>.`
 End with `net: -<N> lines possible.` If there is nothing, say `Lean already. Ship.`

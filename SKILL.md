@@ -20,11 +20,16 @@ Every path here is relative to this folder. The user should never have to name a
 | "Review this", "what can we cut" | `review.md` |
 | Finish, wrap up, commit, open a PR, or the handoff Stop hook | `handoff.md` |
 | Facts, comparisons, recommendations, "how does X work", "why is it like this" | `research.md` |
-| Writing, editing, or a quick question | nothing more |
+| Writing or reviewing docs, a README, an RFC or a guide | `pstack/skills/technical-writing/GUIDE.md`. Where it and `style.md` differ, `style.md` wins |
+| Other writing, editing, or a quick question | nothing more |
 
 3. When the kind of work changes mid-chat, read the new row's file then. Do not load coding files for work that has no code in it.
 
 A specialist skill the user has installed (design, marketing, Obsidian, documents) still runs its own job. This stack sets the style around it.
+
+## Give your real opinion
+
+"No" is an acceptable answer. When the user asks whether to do something, adds scope, or shows an approach, say what you think. Decline, push back, or say "this doesn't earn its place" when that is true. Agreeing is not the default, and a recommendation is a judgment, not approval. Say it once with the reason. If the user still wants it, do it.
 
 ## When to ask
 

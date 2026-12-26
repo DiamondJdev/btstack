@@ -29,6 +29,11 @@ for page in own + guide:
 for page in (ROOT / "pstack").rglob("*.md"):
     if re.search(r"skills/[^\s)`]*GUIDE\.md", re.sub(r"\]\([^)]*\)", "", page.read_text())):
         errors.append(f"{page.relative_to(ROOT)}: tells the reader to create a GUIDE.md skill")
+# A name alone does not tell an agent when a principle applies.
+code = (ROOT / "code.md").read_text()
+for folder in (ROOT / "pstack/skills").glob("principle-*"):
+    if not re.search(rf"^- `{folder.name.removeprefix('principle-')}`: \S", code, re.M):
+        errors.append(f"code.md: does not say when {folder.name} applies")
 gone = re.compile(r"superpowers:|ponytail:ponytail|humanizer:humanizer|pstack:")
 for page in own:
     if page.name != "README.md" and gone.search(page.read_text()):

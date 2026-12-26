@@ -4,7 +4,7 @@ Compared on 2026-12-26 against pstack 0.15.51, the Claude Code copy. Every file 
 
 Verdicts:
 
-- **Lost**: cut while shortening. There was no key reason. Worth restoring.
+- **Restored**: cut while shortening, for no key reason. All 18 were put back later the same day.
 - **Minor**: cut while shortening, and small or mostly covered elsewhere.
 - **Replaced**: something here does the same job.
 - **Not usable**: needs Cursor or a tool that is not here.
@@ -25,24 +25,24 @@ Verdicts:
 | `make-bot-ui` | Uses Cursor's `update_state` and webhooks | Not usable |
 | Benny, the Slack bug-report automation | Runs on Cursor Automations | Not usable |
 | `poteto-agent` | A wrapper that tells a subagent to read poteto-mode | Replaced by `worker.md` |
-| `comment-sicko` | One line in `review.md` does its job. In two runs each, both removed 6 of 6 bad comments and kept 3 of 3 good ones | Replaced, except the next row |
-| Its rule on `eslint-disable`, `@ts-ignore` and similar: keep one only when the lint rule is faulty or about style, else fix the code | Not carried into `review.md` | Lost |
-| Its rule to keep links to issues or RFCs that explain a limit | Not carried into `review.md` | Lost |
+| `comment-sicko` | One line in `review.md` does its job. In two runs each, both removed 6 of 6 bad comments and kept 3 of 3 good ones | Replaced |
+| Its rule on `eslint-disable`, `@ts-ignore` and similar: keep one only when the lint rule is faulty or about style, else fix the code | Not carried into `review.md` | Restored |
+| Its rule to keep links to issues or RFCs that explain a limit | Not carried into `review.md` | Restored |
 | Main README | Marketing and install steps. Its tables repeat the guide | Minor |
 | `statechart` tests, 443 files, 4.1 MB | Only for developing that tool. Its `npm test` no longer runs, the tool itself is complete | Minor |
 | Plugin manifests, logo | Not a plugin any more | Not usable |
 
 ## Main instructions (`poteto-mode`)
 
-| Rule | What happened | Verdict |
+| Rule | What happened at first | Verdict |
 |---|---|---|
-| "No is an acceptable answer": give real judgment, decline or push back, no agreeing by default | Only a short version for research survived | Lost |
-| When each of the 24 principles applies | `code.md` lists names only, so an agent must guess from the name | Lost |
-| Guard the context window: send bulk reading to subagents, keep summaries in the chat | Not in the principles list | Lost |
-| Docs, PRs and commits go through `technical-writing` | Nothing in the normal flow calls it. `style.md` covers sentences, not document structure | Lost |
+| "No is an acceptable answer": give real judgment, decline or push back, no agreeing by default | Only a short version for research survived | Restored |
+| When each of the 24 principles applies | `code.md` lists names only, so an agent must guess from the name | Restored |
+| Guard the context window: send bulk reading to subagents, keep summaries in the chat | Not in the principles list | Restored |
+| Docs, PRs and commits go through `technical-writing` | Nothing in the normal flow calls it. `style.md` covers sentences, not document structure | Restored |
 | Name the data shape before writing code | Still in the feature playbook and one principle | Minor |
 | Crossing a function boundary means `architect` first | Not in `code.md`, but the feature and bug-fix playbooks and `plan.md` still say it | Minor |
-| Large, cross-cutting or unattended work goes to `figure-it-out` | Now used only when no playbook fits | Lost |
+| Large, cross-cutting or unattended work goes to `figure-it-out` | Now used only when no playbook fits | Restored |
 | "Going to bed" or "don't stop" means keep going | The stack already runs to the end. The phrase itself has no rule | Minor |
 | "Never hand the human a check you could run" | "Run it, show it" covers most of this | Minor |
 | Label each claim measured, inferred or guess | Kept for research. Elsewhere, "say what was tested and what you are guessing" | Minor |
@@ -55,34 +55,34 @@ Verdicts:
 
 ## Subagents and models
 
-| Rule | What happened | Verdict |
+| Rule | What happened at first | Verdict |
 |---|---|---|
-| Raise a role one step for the hardest work, lower it for routine work | Cut. Playbooks such as `bug-fix.md` still point to this rule, and it is not there | Lost |
-| Small mechanical edits use the cheaper `swarm workers` line | Cut, so they may run on the pricier line | Lost |
+| Raise a role one step for the hardest work, lower it for routine work | Cut. Playbooks such as `bug-fix.md` still point to this rule, and it is not there | Restored |
+| Small mechanical edits use the cheaper `swarm workers` line | Cut, so they may run on the pricier line | Restored |
 | Review the diff and write your own summary of a subagent's work | "Check what comes back by running it" | Minor |
 | Give file paths in a brief, not pasted contents | Cut | Minor |
 | Resume an old subagent only for state that is costly to move | Always starts a fresh one | Minor |
 | A refused model is never tried again in that run | Cut | Minor |
 | Fable only when named, or after two failed Opus runs | Fable needs usage credits on your account | Your call |
 | Gemini reviewers | Claude Code cannot start one | Not usable. T3 Code's `delegate_task` could use another vendor |
-| "A second opinion is the same prompt on another vendor's model" | Panels are Sonnet and Opus, both Claude | Lost. A real drop in variety, and Codex could fill the seat |
+| "A second opinion is the same prompt on another vendor's model" | Panels are Sonnet and Opus, both Claude | Restored |
 | With no model line, use Opus at `xhigh` | Uses the chat's model | Replaced |
 
 ## Rules for workers (`worker.md`)
 
-| Rule | What happened | Verdict |
+| Rule | What happened at first | Verdict |
 |---|---|---|
-| With no bar given: no worse than before, and its own tests pass | Cut | Lost |
-| Block only for a failing run or a bug a user would hit | Cut | Lost |
-| How to title, write and open a PR | `worker.md` has no PR format, and `handoff.md` tells delegated agents to stop. An autopilot worker has no PR instructions | Lost. The biggest gap for overnight runs |
+| With no bar given: no worse than before, and its own tests pass | Cut | Restored |
+| Block only for a failing run or a bug a user would hit | Cut | Restored |
+| How to title, write and open a PR | `worker.md` has no PR format, and `handoff.md` tells delegated agents to stop. An autopilot worker has no PR instructions | Restored |
 | A worker that starts agents passes on `worker.md` | Workers start no agents unless told to | Minor |
 
 ## PR steps
 
-| Rule | What happened | Verdict |
+| Rule | What happened at first | Verdict |
 |---|---|---|
-| Work in a separate worktree | Uses a branch in your folder | Lost. Matters when two agents share a repo |
-| Follow-up PRs stack by base branch | Only the autopilot and shipping playbooks mention stacks | Lost |
+| Work in a separate worktree | Uses a branch in your folder | Restored |
+| Follow-up PRs stack by base branch | Only the autopilot and shipping playbooks mention stacks | Restored |
 | Opening a PR does not start babysitting it | Cut | Minor |
 | Title `type(scope): subject`, naming a real symbol | Your format is `type: description` | Your call |
 | `Scope` heading in the PR body | Folded into What changed | Minor |
@@ -98,10 +98,10 @@ Most rules are in `style.md`. These are not:
 | No colon in mid-sentence as a connector | Minor |
 | No parentheses used in place of a dash | Minor |
 | No "from X to Y" unless it is a real scale | Minor |
-| Cut adverbs or use a stronger verb. Give the number | Lost |
-| Cut any sentence that could appear unchanged in another project's docs | Lost |
+| Cut adverbs or use a stronger verb. Give the number | Restored |
+| Cut any sentence that could appear unchanged in another project's docs | Restored |
 | No praise or agreement openers | Minor. "No preamble" mostly covers it |
-| Spell out arrows and abbreviations | Lost. It helps plain English |
+| Spell out arrows and abbreviations | Restored |
 | Banned words: additionally, foster, underscore, vibrant | Minor |
 
 ## Cursor-to-Claude notes (`apps.md`)

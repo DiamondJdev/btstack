@@ -2,6 +2,20 @@
 
 Say the goal and the smallest change that meets it. Then pick the playbook, put its steps in your task list, and follow them.
 
+## Where to work
+
+Before the first edit, make a worktree and do all the work there, even for a one-line fix. The user's own folder stays as they left it, and no other agent can collide with you.
+
+`git worktree add ../<repo>-<short-name> -b <branch> <default branch, or the PR branch this builds on>`
+
+Edit in place only when one of these is true:
+
+- This folder is already a worktree or branch made for this task.
+- The user said no commit or no PR, or asked for the change in this folder.
+- The task needs their uncommitted changes.
+
+A new worktree has no installed packages or `.env`. Install what the checks need. Say where the work is in the reply, and leave the worktree until the PR merges.
+
 ## Write less
 
 Read the code the change touches first, end to end. Then stop at the first of these that works:
@@ -41,13 +55,13 @@ In `pstack/skills/poteto-mode/playbooks/`. Skip a step that is bigger than the t
 | Leak, spin, glitch, trace file | `runtime-forensics.md`, `trace-forensics.md` |
 | Match a design exactly | `visual-parity.md` |
 | Try an idea | `prototype.md` |
-| Long or overnight run | `autonomous-run.md`, with `pstack/skills/show-me-your-work/GUIDE.md` |
+| One task run to a finish line with nobody watching | `autonomous-run.md`, with `pstack/skills/show-me-your-work/GUIDE.md` |
 | Take over or pause work | `session-pickup.md`, `pause-safely.md` |
 | Watch a PR, land a stack | `babysit.md`, `shipping.md` |
 | Many PRs at once | `autopilot-full.md`, `autopilot-stack.md` |
 | Skill or prompt change | the `build-skill` skill, then `eval.md` |
 | Clean up worktrees | `worktree-cleanup.md` |
-| None fits | `pstack/skills/figure-it-out/GUIDE.md` |
+| Large, cross-cutting, to be reviewed after stepping away, or none of these fits | `pstack/skills/figure-it-out/GUIDE.md`. It picks the phases. A playbook above can still run one of them |
 
 Merging still needs a yes, including in `shipping.md` and `autopilot-full.md`. A request to land or merge named PRs is that yes.
 
@@ -55,22 +69,65 @@ Every playbook ends in `handoff.md`.
 
 ## Principles
 
-When one applies, read `pstack/skills/principle-<name>/GUIDE.md`. Name it in the reply only if it changed a decision.
+When one applies, read all of `pstack/skills/principle-<name>/GUIDE.md`. Name it in the reply only if it changed a decision.
 
-- **Shape**: foundational-thinking, redesign-from-first-principles, model-the-domain, type-system-discipline, boundary-discipline, minimize-reader-load
-- **Change**: laziness-protocol, subtract-before-you-add, migrate-callers-then-delete-legacy-apis, outcome-oriented-execution, sequence-verifiable-units
-- **State**: make-operations-idempotent, separate-before-serializing-shared-state
-- **Truth**: prove-it-works, fix-root-causes, attack-the-premise, test-behavior-not-implementation, explain-the-number
-- **Choice**: exhaust-the-design-space, experience-first, build-the-lever, encode-lessons-in-structure
+Shape:
+
+- `laziness-protocol`: refactoring, sizing a diff, or tempted to add a layer. Prefer deletion and the smallest change.
+- `foundational-thinking`: before writing logic. Settle core types, order of work, and what concurrent actors share.
+- `redesign-from-first-principles`: a new requirement meets an existing design. Redesign as if it had always been there.
+- `subtract-before-you-add`: ordering an addition or rewrite. Remove dead weight first.
+- `minimize-reader-load`: code that is hard to trace. Count layers and hidden state, then collapse them.
+- `model-the-domain`: stateful logic, many branches, or one assumption repeated across files. Put it in one structure.
+- `boundary-discipline`: validation, error handling, framework adapters. Guard the edges, trust internal types.
+- `type-system-discipline`: designing types or a signature. Make illegal states impossible.
+
+Change:
+
+- `outcome-oriented-execution`: a planned rewrite or migration. Head for the target, with no throwaway compatibility steps.
+- `migrate-callers-then-delete-legacy-apis`: a new internal API while old callers exist. Migrate and delete in one go.
+- `sequence-verifiable-units`: multi-step work, and stacking commits or PRs. Check each unit before the next.
+- `make-operations-idempotent`: commands or loops that can crash and retry. Every run ends in the same state.
+- `separate-before-serializing-shared-state`: two actors might write the same file, branch or key. Remove the sharing first.
+
+Truth:
+
+- `prove-it-works`: before saying done. Check the real thing, not a stand-in.
+- `fix-root-causes`: debugging. Fix the first place it went wrong.
+- `attack-the-premise`: two fixes built on one idea have failed. Test the idea.
+- `test-behavior-not-implementation`: writing, changing or keeping a test. Assert what users of the code can see.
+- `explain-the-number`: before you measure, and before you trust a measurement. Find what limits it.
+
+Choice:
+
+- `experience-first`: product or scope tradeoffs. Pick the user's result over easy code.
+- `exhaust-the-design-space`: a new kind of interaction or design with no precedent. Build 2 or 3 and compare.
+- `build-the-lever`: any non-trivial work. Write the script that does it or proves it.
+- `encode-lessons-in-structure`: writing the same instruction a second time. Make it a lint, a check or a script.
+
+Delegation:
+
+- `guard-the-context-window`: large outputs, long files, repeated reads. Send bulk reading to subagents and keep summaries here.
+- `never-block-on-the-human`: tempted to ask "should I?" about something that can be undone. Do it and show the result.
 
 ## Subagents
 
 You own the result. Do small work yourself. Send out work that is large, independent, or needs someone who did not write it, and check what comes back by running it.
 
 - First line of every brief: `Read <this folder's absolute path>/worker.md before anything else.` Then the goal, the scope, and the check that proves it.
-- Model and effort come from the role's line in `~/.claude/rules/pstack-models.md`. No line: the session's model.
 - Give a retry to a fresh one, with the first brief and what went wrong.
 - Fan-out: `pstack/skills/swarm/GUIDE.md`. Competing attempts: `pstack/skills/arena/GUIDE.md`. Trying to break a design or a risky diff: `pstack/skills/interrogate/GUIDE.md`.
+
+### Model and effort
+
+Start from the role's line in `~/.claude/rules/pstack-models.md`. No line: the session's model. Keep the model, then set the effort the job needs:
+
+- Hardest or subtlest work: one step up, never above `xhigh`.
+- Judgment: one step down. Routine work: two steps down.
+- Small mechanical edits, and checking someone's work: the `swarm workers` line.
+- Panel seats keep the effort on their line.
+
+A second opinion is the same prompt on another company's model. In T3 Code, use `delegate_task` with a Codex model from a Claude chat, or a Claude model from a Codex chat. Where that is missing, use the other model on the panel line and say both came from one company.
 
 ## Names inside pstack guides
 

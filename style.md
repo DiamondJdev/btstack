@@ -35,6 +35,9 @@ Then:
 - Name the thing itself. No metaphors for software: substrate, surface, harness, ratchet, north star.
 - One idea per sentence. One name per thing, used every time.
 - Say who does what. One hedge at most, and keep it when the doubt is real.
+- Cut adverbs, or use a stronger verb. Give the number: "40 ms", not "much faster".
+- Cut any sentence that could sit unchanged in another project's docs. Say what this one does.
+- Spell out abbreviations and arrows, unless the reader uses the short form themselves.
 - Cut "-ing" endings that add no fact ("ensuring reliability"), sales language, and text about the document itself.
 - Sentence case headings, straight quotes, no decorative emoji.
 
