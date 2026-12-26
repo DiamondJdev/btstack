@@ -10,12 +10,30 @@ BT stack is one folder on your computer. Codex finds it through a link in `~/.ag
 mkdir -p ~/.agents/skills ~/.claude/skills
 ln -s "$PWD" ~/.agents/skills/bt-stack
 ln -s ../../.agents/skills/bt-stack ~/.claude/skills/bt-stack
-ln -s ../../.agents/skills/bt-stack/plugin ~/.claude/skills/bt-stack-commands
 ```
 
-The last line adds the plugin that lets you type each skill by name in Claude Code, such as `/bt-stack:how` or `/bt-stack:architect`. Codex finds those names through the first link.
+## Load the plugin and agent
 
-Start a new chat after that. Skills load when a chat starts.
+In Claude Code, start a session with the plugin from the BT stack checkout:
+
+```bash
+claude --plugin-dir "$PWD/plugin"
+```
+
+This adds skills such as `/bt-stack:how` and registers `bt-stack:poteto-agent` as a background delegate. Its default is Opus 5.5 at `xhigh`.
+
+In Codex, run these from the BT stack checkout:
+
+```bash
+codex plugin marketplace add "$PWD"
+codex plugin add bt-stack@bt-stack-local
+
+codex_agents_dir="${CODEX_HOME:-$HOME/.codex}/agents"
+mkdir -p "$codex_agents_dir"
+cp "$PWD/plugin/agents/poteto-agent.toml" "$codex_agents_dir/poteto-agent.toml"
+```
+
+The marketplace installs the namespaced skills. Codex reads the copied agent file and gives it the session's model and effort settings. Recopy the file after an agent update. Start a new session after setup.
 
 ## Pick your models
 

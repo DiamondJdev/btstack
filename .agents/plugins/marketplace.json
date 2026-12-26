@@ -1,0 +1,20 @@
+{
+  "name": "bt-stack-local",
+  "interface": {
+    "displayName": "BT stack"
+  },
+  "plugins": [
+    {
+      "name": "bt-stack",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

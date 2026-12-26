@@ -43,13 +43,13 @@ One bug came up on the way. The worktree cleanup script looked for chats only in
 | Typing `/pstack:how` and so on | You asked for one command, then for both | Back, as `/bt-stack:how` |
 | `make-bot-ui` | Uses Cursor's `update_state` and webhooks | Not usable |
 | Benny, the Slack bug-report automation | Runs on Cursor Automations | Not usable |
-| `poteto-agent` | A wrapper that tells a subagent to read poteto-mode | Replaced by `worker.md` |
+| `poteto-agent` | A delegate that reads the full workflow before starting | Restored for Claude Code and Codex. Reads `worker.md`, the BT stack skill, and the Principles index in `code.md` |
 | `comment-sicko` | One line in `deslop` does its job. In two runs each, both removed 6 of 6 bad comments and kept 3 of 3 good ones | Replaced |
 | Its rule on `eslint-disable`, `@ts-ignore` and similar: keep one only when the lint rule is faulty or about style, else fix the code | Not carried into `deslop` | Restored |
 | Its rule to keep links to issues or RFCs that explain a limit | Not carried into `deslop` | Restored |
 | Main README | Marketing and install steps. Its tables repeat the guide | Minor |
 | `statechart` tests, 443 files, 4.1 MB | Only for developing that tool. Its `npm test` no longer runs, the tool itself is complete | Minor |
-| Plugin manifests, logo | Not a plugin any more | Not usable |
+| Plugin manifests | Removed when the stack moved to a standalone skill | Restored for Claude Code and Codex |
 
 ## Main instructions (`poteto-mode`)
 
