@@ -2,6 +2,7 @@
 """Link the stack, set up Claude Code and OpenCode, and archive legacy commands."""
 
 import json
+import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile, mkdtemp
 
@@ -13,15 +14,22 @@ def save_json(path, data):
     with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as temporary:
         json.dump(data, temporary, indent=2)
         temporary.write("\n")
+    if path.exists():
+        Path(temporary.name).chmod(path.stat().st_mode & 0o777)
     Path(temporary.name).replace(path)
 
 
 def hide_inner_skills(home):
     """OpenCode 1.x ignores disable-model-invocation, so every chat would pay for every description."""
-    folder = home / ".config/opencode"
+    folder = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "opencode"
     if not folder.is_dir():
         return
     path = (folder / "opencode.json").resolve()
+    # OpenCode merges this file over opencode.json, so its permissions could undo ours.
+    commented = folder / "opencode.jsonc"
+    if commented.exists() and '"permission"' in commented.read_text():
+        print(f"{commented} sets its own permissions, so OpenCode will list every inner skill in each chat.")
+        return
 
     def rules(value):
         return {"*": value} if isinstance(value, str) else dict(value or {})
@@ -33,12 +41,18 @@ def hide_inner_skills(home):
     except (AttributeError, TypeError, ValueError):
         print(f"Could not read {path} as plain JSON, so OpenCode will list every inner skill in each chat.")
         return
-    names = sorted(page.parent.name for page in ROOT.glob("plugin/skills/*/SKILL.md"))
+    own = [folder / "skills", folder / "skill", home / ".claude/skills", home / ".agents/skills"]
+    names = sorted(
+        page.parent.name
+        for page in ROOT.glob("plugin/skills/*/SKILL.md")
+        if not any((skills / page.parent.name / "SKILL.md").exists() for skills in own)
+    )
     hidden = ["principle-*", *(name for name in names if not name.startswith("principle-"))]
-    # OpenCode applies the last rule that matches, so these go after the user's own "*".
+    # OpenCode applies the last rule that matches, so these go after any "*", at both levels.
     wanted = {**skill, **{name: "deny" for name in hidden if name not in skill}}
     if wanted != skill:
-        save_json(path, {**config, "permission": {**permission, "skill": wanted}})
+        others = {key: value for key, value in permission.items() if key != "skill"}
+        save_json(path, {**config, "permission": {**others, "skill": wanted}})
 
 
 def install(home):
@@ -83,8 +97,6 @@ def install(home):
         allowed.extend(missing)
         save_json(settings_path, settings)
 
-    hide_inner_skills(home)
-
     if legacy:
         backup = Path(mkdtemp(prefix=".bt-stack-legacy-", dir=home))
         for entry in legacy:
@@ -92,6 +104,9 @@ def install(home):
             destination.parent.mkdir(parents=True, exist_ok=True)
             entry.rename(destination)
         print(f"Archived {len(legacy)} legacy entries in {backup}")
+
+    # After the archive, so an old generated /how does not count as the user's own skill.
+    hide_inner_skills(home)
 
     print("BT stack is linked for Claude Code, Codex, OpenCode and Freebuff. Start a new chat.")
 
