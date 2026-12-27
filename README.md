@@ -18,18 +18,9 @@ Start a new chat and type the command for your app:
 |---|---|---|
 | Claude Code | `/bt-stack` | `/bt-stack:how` |
 | Codex | `$bt-stack` | `$bt-stack:how`, after [the Codex setup](plugin/docs/guide/01-setup.md#load-the-plugin-and-agent) |
-| OpenCode | `/bt-stack` | `/how` |
-| Freebuff CLI | `/skill:bt-stack` | `/skill:bt-stack how` |
-
-The stack is written for Claude Code and Codex. In OpenCode and Freebuff, it skips the steps that need a tool the app does not have.
+| Other Harnesses | `/bt-stack` | `/how` |
 
 To update, run `git pull` and the installer again. In Codex, also rerun the Codex setup, because Codex keeps its own copy of the plugin and agent. To pick a model for each role, run `/bt-stack:setup-bt-stack` in Claude Code.
-
-You can also run `npx skills add diamondjdev/btstack`. It copies the main skill, without the `/bt-stack:how` commands in Claude Code. In OpenCode it does not hide the inner skills, which adds about 7,000 tokens to every chat.
-
-## Skill names
-
-The names match [Lauren's pstack docs](https://github.com/cursor/plugins/tree/main/pstack), except that `/bt-stack` alone does the job of `poteto-mode`, and `setup-pstack` is `setup-bt-stack`.
 
 ## Where things are
 
