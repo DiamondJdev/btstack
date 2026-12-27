@@ -64,16 +64,22 @@ if raw=$(gh pr list --author "@me" --state all --limit 1000 \
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
-# Claude Code and Codex chat logs. Any project's chat can work in a worktree, so
+# Claude Code, Codex and OpenCode chats. Any project's chat can work in a worktree, so
 # all of them are searched, for the path only. Nothing from a chat is printed.
 transcripts=()
-for d in "$HOME/.claude/projects" "$HOME/.codex/sessions" "$HOME/.codex/archived_sessions"; do
+for d in "$HOME/.claude/projects" "$HOME/.codex/sessions" "$HOME/.codex/archived_sessions" \
+	"${XDG_DATA_HOME:-$HOME/.local/share}/opencode"; do
 	[ -d "$d" ] && transcripts+=("$d")
 done
 [ ${#transcripts[@]} -gt 0 ] || echo "warn: no chat logs found; nothing is marked safe" >&2
+# Freebuff chats are not searched, so with Freebuff installed no worktree is known to be unused.
+unsearched=no
+if [ -d "${FREEBUFF_CONFIG_DIR:-$HOME/.config/manicode}" ]; then
+	unsearched=yes; echo "warn: Freebuff chats are not searched; nothing is marked safe" >&2
+fi
 chats_using() { # <worktree>: log files that name it, as "path/" or "path\""
-	if command -v rg >/dev/null 2>&1; then rg -lF -uu -e "$1/" -e "$1\"" "${transcripts[@]}"
-	else grep -rlF -e "$1/" -e "$1\"" "${transcripts[@]}"; fi 2>/dev/null
+	if command -v rg >/dev/null 2>&1; then rg -lF -uu -a -e "$1/" -e "$1\"" "${transcripts[@]}"
+	else grep -rlaF -e "$1/" -e "$1\"" "${transcripts[@]}"; fi 2>/dev/null
 }
 now=$(date +%s)
 
@@ -125,7 +131,7 @@ git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt;
 	case "$dirty" in wip:*) bucket=hold-wip ;; *)
 		case "$pr" in */open|*/draft) bucket=hold-open-pr ;; *)
 			if [ "$recent" = yes ]; then bucket=verify-recent-chat
-			elif [ ${#transcripts[@]} -eq 0 ]; then bucket=review
+			elif [ ${#transcripts[@]} -eq 0 ] || [ "$unsearched" = yes ]; then bucket=review
 			elif [ "$merged" = YES ] || [ "$pr" != "-" ]; then bucket=safe
 			else bucket=review; fi ;;
 		esac ;;
