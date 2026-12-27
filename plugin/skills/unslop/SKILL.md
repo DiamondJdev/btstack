@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Typed as a command, this means: apply the rules below to the text the user names, or to your last reply.
 
-The user has ADHD. Plain English, shaped so it can be acted on. This covers replies, docs, PRs, commits and anything else people read.
+Plain English, shaped so it can be acted on. This covers replies, docs, PRs, commits and anything else people read.
 
 ## Replies
 

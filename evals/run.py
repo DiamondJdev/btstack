@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STACK = HERE.parent
-RULES = [Path.home() / ".claude/rules/common/bt-stack.md", Path.home() / ".claude/rules/pstack-models.md"]
+RULES = [HERE / "auto-load-rule.md", Path.home() / ".claude/rules/pstack-models.md"]
 ARMS = ("plain", "bt-stack")
 MINUTES = 20
 SETTINGS = json.dumps({"sandbox": {"enabled": True, "autoAllowBashIfSandboxed": True, "allowUnsandboxedCommands": False}})
@@ -160,6 +160,11 @@ def main():
                 print(f"{row['task']} {row['arm']} #{row['n']}: {'; '.join(row['failed'])}")
         return table(rows)
     tasks = [t for t in sorted((HERE / "tasks").iterdir()) if t.is_dir() and (not args.only or t.name in args.only)]
+    for task in [t for t in tasks if (t / "repo.txt").exists()]:
+        source = (task / "repo.txt").read_text().split()[0]
+        if not Path(source).expanduser().exists():
+            print(f"skipping {task.name}: no repo at {source}")
+            tasks.remove(task)
     out = Path(tempfile.mkdtemp(prefix="work-")).resolve()
     print(out, flush=True)
     # One copy up front, so edits during a run change nothing. evals/ stays out, so no agent reads its own test.

@@ -4,25 +4,23 @@ In this page you link the folder, pick which models the stack uses, and run your
 
 ## Link the folder
 
-Run this from the BT stack folder on a new install or after upgrading:
+Clone the repo into a folder you will keep. Run the installer again after an update:
 
 ```bash
+git clone https://github.com/diamondjdev/btstack.git
+cd btstack
 python3 scripts/install.py
 ```
 
-The installer links the same stack into both apps. In Claude Code, it allows Read on the stack folder and its links so commands can open shared instructions in default permission mode. It preserves your other Claude settings.
+The installer links this folder into `~/.agents/skills` and `~/.claude/skills`, where Claude Code, Codex, OpenCode, and Freebuff look for skills. In Claude Code, it allows Read on the stack folder and its links so commands can open shared instructions in default permission mode. It preserves your other Claude settings.
+
+OpenCode 1.x lists every skill it finds in each chat. If `~/.config/opencode` exists, the installer adds `permission.skill` rules to `opencode.json` that hide the inner skills from the model. `/how` and the others still run when you type them. Your own skills with the same names stay visible. To show an inner skill again, change its rule to `allow`. If you install OpenCode later, run the installer again.
 
 If you have older generated commands such as `/how` and `/deslop`, the installer moves their folders and links into the backup path it prints. Use `/bt-stack:how` and `/bt-stack:deslop` in Claude Code, or `$bt-stack:how` and `$bt-stack:deslop` in Codex.
 
 ## Load the plugin and agent
 
-In Claude Code, start a session with the plugin from the BT stack checkout:
-
-```bash
-claude --plugin-dir "$PWD/plugin"
-```
-
-This adds skills such as `/bt-stack:how` and registers `bt-stack:poteto-agent` as a background delegate. Its default is Opus 5.5 at `xhigh`.
+In Claude Code, the installer already linked the plugin. It adds skills such as `/bt-stack:how` and registers `bt-stack:poteto-agent` as a background delegate. Its default is Opus 5.5 at `xhigh`.
 
 In Codex, run these from the BT stack checkout:
 
@@ -35,7 +33,7 @@ mkdir -p "$codex_agents_dir"
 cp "$PWD/plugin/agents/poteto-agent.toml" "$codex_agents_dir/poteto-agent.toml"
 ```
 
-The marketplace installs the namespaced skills. Codex reads the copied agent file and gives it the session's model and effort settings. Recopy the file after an agent update. Start a new session after setup.
+The marketplace installs the namespaced skills. Codex reads the copied agent file and gives it the session's model and effort settings. After an update, run these commands again. Start a new session after setup.
 
 ## Pick your models
 
@@ -86,6 +84,17 @@ Pick something real but small, and describe it the way you'd describe it to a co
 
 Watch the task list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
 
-From here you can type normal follow-ups. The stack is meant to stay on for the whole chat. If it fades after many turns, type `/bt-stack` again. If you forget to type it at the start, the rule in `~/.claude/rules/common/bt-stack.md` (Claude Code) or `~/.codex/AGENTS.md` (Codex) loads it.
+From here you can type normal follow-ups. The stack is meant to stay on for the whole chat. If it fades after many turns, type `/bt-stack` again.
+
+## Load the stack without typing it
+
+This step is optional. If you often forget `/bt-stack`, add this rule to `~/.claude/CLAUDE.md` for Claude Code, `~/.codex/AGENTS.md` for Codex, or `~/.config/opencode/AGENTS.md` for OpenCode:
+
+```markdown
+## BT stack
+
+If my first message does not start with `/bt-stack` or `$bt-stack`, load the `bt-stack` skill before anything else.
+Skip it if you are a subagent, or if your instructions already set a persona or an exact output format.
+```
 
 Next: [Route work through `/bt-stack`](./02-poteto-mode.md).
