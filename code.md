@@ -145,6 +145,12 @@ Start from the role's line in `~/.claude/rules/pstack-models.md`. `opus high` me
 - Small mechanical edits, and checking someone's work: the `swarm workers` line.
 - Panel seats keep the effort on their line.
 
-A second opinion is the same prompt on another company's model. In T3 Code, use `delegate_task` with a Codex model from a Claude chat, or a Claude model from a Codex chat. Where that is missing, use the other model on the panel line and say both came from one company.
+A role or panel seat can name a Codex model as `codex:<model id> <effort>`, for example `codex:gpt-6.3-astra high`:
+
+- Claude chat with `delegate_task`: call it with `target: {providerInstanceId: "codex", model: "<model id>", options: {reasoningEffort: "<effort>"}}`. Always pass the effort, after any step up or down above, because leaving it out can mean `low`. Add `isolation: "worktree"` when it writes. The brief still starts with the `worker.md` line, and a playbook delegate's brief also has the stack root and the `plugin/agents/poteto-agent.md` path.
+- Claude chat without `delegate_task`: treat the entry as `inherit-parent` and say so in one line. In a panel, drop that seat, as arena does for a refused model.
+- Codex chat: use `spawn_agent` with that model and effort when it offers them, else `delegate_task` as above, else the session's model.
+
+A second opinion is the same prompt on another company's model. In T3 Code, use `delegate_task` with the first entry from the other company, skipping refused models, on the `arena cross-judge pool` line, at the effort on that line: a `codex:` entry from a Claude chat, or a Claude entry from a Codex chat. With no such entry, use the first model from that company that `orchestrator_capabilities` lists and that was not refused, at `high`, and say which. For a Claude entry, `model` is the first id `orchestrator_capabilities` lists for that name, and the effort goes in `options: {effort: "<effort>"}`. Where `delegate_task` is missing, use the other model on the panel line and say both came from one company.
 
 `control-ui` and `control-cli` in a guide are the files in `tools/`. An older plan file may name `superpowers` or `ponytail` skills. They are gone. Follow the plan's tasks with this file.

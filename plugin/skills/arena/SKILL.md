@@ -16,7 +16,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from the `arena runners` line in `~/.claude/rules/pstack-models.md`, one runner per entry. With no line, run `opus high` and `sonnet high`. An `auto` or `inherit-parent` entry runs on this chat's model, so leave `model` out. In Codex, run every seat on this chat's model, or start the Claude seats with T3 Code's `delegate_task`. If a model is refused, drop that seat, do not try it again, keep at least two runners, and say so. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Set each subagent's model and effort per Subagents in `code.md`.
+3. Pick the runners from the `arena runners` line in `~/.claude/rules/pstack-models.md`, one runner per entry. With no line, run `opus high` and `sonnet high`. An `auto` or `inherit-parent` entry runs on this chat's model, so leave `model` out. Start a `codex:` entry as Model and effort in `code.md` says. In Codex, run every other seat on this chat's model, or start the Claude seats with T3 Code's `delegate_task`. If a model is refused, drop that seat, do not try it again, add one on this chat's model if fewer than two are left, and say so. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Set each subagent's model and effort per Subagents in `code.md`.
 4. Give each candidate its own output location (a git worktree where possible, otherwise its own temp folder), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -27,7 +27,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one read-only judge from another company than this chat's model. In T3 Code, use `delegate_task`: a Codex model from a Claude chat, or the first entry on the `arena cross-judge pool` line in `~/.claude/rules/pstack-models.md` from a Codex chat. Where `delegate_task` is missing, skip the judge and say so. A judge from the same company shares the runners' blind spots. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
+After all Phase B candidates complete, spawn one read-only judge from another company than this chat's model. In T3 Code, use `delegate_task` with the model that the second opinion rule under Model and effort in `code.md` picks from the `arena cross-judge pool` line in `~/.claude/rules/pstack-models.md`. Where `delegate_task` is missing, skip the judge and say so. A judge from the same company shares the runners' blind spots. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 
