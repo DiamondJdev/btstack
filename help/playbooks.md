@@ -1,6 +1,6 @@
 # Playbooks
 
-Every playbook: what it does, when it runs, and a prompt that picks it. Playbooks have no name to type. Describe the task and `/bt-stack` picks one.
+Every playbook. Open one to see what it does, when it runs, and a prompt that picks it. Playbooks have no name to type. Describe the task and `/bt-stack` picks one.
 
 ## authoring-a-skill
 
@@ -160,10 +160,10 @@ Measures the slow operation, fixes the cause the trace shows, and measures again
 
 Use it when:
 
-- Something is slow.
+- Something is slow, such as a page load, a query or a command.
 
 ```text
-/bt-stack <operation> takes <time> on <fixture>. trace it, fix the measured cause, show me before and after.
+/bt-stack the checkout page takes 6 seconds to load. trace it, fix the measured cause, show me before and after.
 ```
 
 ## prototype
@@ -196,7 +196,7 @@ Diagnoses a running process from real captures, such as a CPU profile or a heap 
 
 Use it when:
 
-- The app leaks memory, spins the CPU or glitches while it runs.
+- The app has a memory leak, spins the CPU or glitches while it runs.
 
 ```text
 /bt-stack the app uses 100% cpu after an hour. profile it and tell me why. no fix yet.
@@ -245,9 +245,14 @@ Makes one interface match another exactly, and proves it with image comparisons.
 Use it when:
 
 - You're moving a component to a new library and it must look the same.
+- You have a design mockup, such as a Figma export, and the screen must match it exactly.
 
 ```text
 /bt-stack move the settings page to <library>. it must match the current one pixel for pixel.
+```
+
+```text
+/bt-stack build the pricing page from <mockup file or link>. it must match the mockup pixel for pixel. show me the image diff.
 ```
 
 ## worktree-cleanup
@@ -256,7 +261,7 @@ Checks which worktrees are safe to delete, removes those, and asks about any tha
 
 Use it when:
 
-- Old worktrees are filling your disk.
+- Your disk is full, and copies of the repo from old tasks take up the space.
 
 ```text
 /bt-stack what's eating my disk? prune the worktrees that are safe to prune.

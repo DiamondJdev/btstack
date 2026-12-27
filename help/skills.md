@@ -1,6 +1,6 @@
 # Skills
 
-Every skill you can type: what it does, when to use it, and a prompt to copy. In Codex, type `$bt-stack` wherever a prompt says `/bt-stack`.
+Every skill you can type. Open one to see what it does, when to use it, and a prompt to copy. In Codex, type `$bt-stack` wherever a prompt says `/bt-stack`.
 
 ## architect
 
@@ -18,7 +18,7 @@ Use it when:
 
 ## arena
 
-Gives several agents the same task, each in its own folder. It scores the results against one checklist, picks the strongest as the base, and moves the best parts of the others into it.
+Gives several agents the same task, each in its own folder, and picks the best result. It scores the results against one checklist, starts from the strongest, and moves the best parts of the others into it.
 
 Use it when:
 
@@ -71,7 +71,7 @@ Looks for what a change could break outside its own diff. It finds the one or tw
 
 Use it when:
 
-- A small diff touches something many places rely on.
+- You want to know if a small change will break anything elsewhere.
 - You don't trust a change that looks harmless.
 - You want to know the risk before you merge.
 
@@ -85,7 +85,7 @@ Says the last reply again in plain, short language with no jargon.
 
 Use it when:
 
-- You didn't understand the last reply.
+- You don't understand the answer and want it explained in simpler words.
 - The reply was right but too dense to act on.
 
 ```text
@@ -137,7 +137,7 @@ Reviews a diff with one question: what can it lose? It looks for dead code, need
 
 Use it when:
 
-- A change works but feels bigger than it should be.
+- The diff is messy, or bigger than it should be.
 - You want a lean pass before you open a PR.
 
 ```text
@@ -254,7 +254,7 @@ Use it when:
 
 ## no-comments
 
-Removes comments that repeat the code and lint rules that were silenced without a good reason. It keeps license headers, public API docs and notes about limits the code can't show.
+Removes useless comments that repeat the code, and lint rules that were silenced without a good reason. It keeps license headers, public API docs and notes about limits the code can't show.
 
 Use it when:
 
@@ -297,7 +297,7 @@ Rebuilds your recent work on a topic from your chats, and checks it against Git,
 
 Use it when:
 
-- You're picking a topic back up after a few days.
+- You don't remember what you were doing on a topic last week.
 - You start a fresh chat that lacks the earlier context.
 
 ```text
@@ -323,7 +323,7 @@ Teaches you 8 to 12 expert terms for what you're building, with a checked link f
 
 Use it when:
 
-- You can describe the problem but don't know what it's called.
+- You have a vague idea and don't know the right words for it.
 - Your searches and prompts keep missing the point.
 
 ```text
@@ -441,7 +441,7 @@ Rewrites text in plain English and removes the habits that make it sound machine
 
 Use it when:
 
-- You have a draft that sounds generated.
+- You want writing that sounds less like AI.
 - You want it applied to one file or message.
 
 ```text
@@ -454,7 +454,7 @@ Finds out why code is the way it is from commits and PR discussions. It quotes t
 
 Use it when:
 
-- You want to change something odd and don't know if it's deliberate.
+- Old code looks weird, and you want to know if it was written that way on purpose.
 - You need to know where a number or a limit came from.
 
 ```text

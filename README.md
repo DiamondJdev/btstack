@@ -1,6 +1,6 @@
 # BT stack
 
-One command for coding, planning, review, research and writing: `/bt-stack`. It loads a plain-English reply style, then only the instructions the task needs.
+An add-on for coding agents, with one command for coding, planning, review, research and writing: `/bt-stack`. It loads a plain-English reply style, then only the instructions the task needs.
 
 ## Install
 
@@ -20,7 +20,7 @@ Start a new chat and type the command for your app:
 | Codex | `$bt-stack` | `$bt-stack:how`, after [the Codex setup](plugin/docs/guide/01-setup.md#load-the-plugin-and-agent) |
 | Other Harnesses | `/bt-stack` | `/how` |
 
-To update, run `git pull` and the installer again. In Codex, also rerun the Codex setup, because Codex keeps its own copy of the plugin and agent. To pick a model for each role, run `/bt-stack:setup-bt-stack` in Claude Code.
+To update, run `git pull` and the installer again. In Codex, also rerun the Codex setup, because Codex keeps its own copy of the plugin and agent. To take it off again, see [Uninstall](plugin/docs/guide/01-setup.md#uninstall). To pick a model for each role, run `/bt-stack:setup-bt-stack` in Claude Code.
 
 ## Where things are
 

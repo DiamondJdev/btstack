@@ -123,6 +123,12 @@ The skill also records which code each check covers and the commit where the che
 
 The [handoff steps](../../../handoff.md) clean the diff, run the lean review and then the code review, prove the change, commit it in small steps that each work, write a one-minute briefing as the body, and open the PR ready for review. You don't have to ask. Finished code work ends here on its own. Stacked follow-ups beat a growing branch.
 
+When a pull request is already too big to review, ask the agent to split it:
+
+```text
+/bt-stack split this branch into small prs. each one works and is verified on its own. stack a pr only on one it builds on. the end result stays identical to this branch.
+```
+
 ## Drive the PR to merge-ready with Babysit
 
 An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [Babysit playbook](../../playbooks/babysit.md):

@@ -1,6 +1,6 @@
 # Principles
 
-Every principle by name: the rule, when it applies, and a line that steers an agent with it. You can also load one on demand with `/bt-stack:principle-<name>`.
+Every principle by name. Open one for the rule, when it applies, and a line that steers an agent with it. You can also load one on demand with `/bt-stack:principle-<name>`.
 
 ## attack-the-premise
 

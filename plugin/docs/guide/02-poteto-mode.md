@@ -118,7 +118,7 @@ If you run several agents against one repository on one computer, they will figh
 /bt-stack new task. branch off <base> in a fresh worktree, then port the parser change there.
 ```
 
-Each task in its own branch and worktree means no agent stomps another's files. Worktrees cost disk and machine resources, so a laptop runs only a handful at once. To keep a run off your computer entirely, use Claude Code on the web or Codex cloud. BT stack lives on this computer, so those runs don't have it unless you put it in the repository.
+A worktree is a separate copy of the project's files on its own Git branch. Each task in its own worktree means no agent stomps another's files. Worktrees cost disk and machine resources, so a laptop runs only a handful at once. To keep a run off your computer entirely, use Claude Code on the web or Codex cloud. BT stack lives on this computer, so those runs don't have it unless you put it in the repository.
 
 Worktrees accumulate. When disk gets tight, ask:
 
@@ -127,6 +127,20 @@ Worktrees accumulate. When disk gets tight, ask:
 ```
 
 The [Worktree cleanup playbook](../../playbooks/worktree-cleanup.md) classifies every worktree by merge state, uncommitted work, and which chats still touch it. It deletes only what that evidence clears and pauses for your call on anything holding uncommitted work.
+
+## What it does without asking, and what it asks first
+
+The agent commits, pushes its own branches, opens PRs, and posts to tickets and team chat without asking. It asks you before anything that can't be undone:
+
+- merging to the default branch, or a deploy
+- deleting data, or files it didn't make
+- a force-push to a shared branch
+- an email or message to a customer or anyone outside your team
+- spending money, or making something public
+
+A request to land named PRs, or to land the stack you're working on, counts as your yes for those PRs. A limit in your prompt, such as "no PR", beats this list.
+
+These are written instructions, and nothing in the stack blocks an agent that breaks them. On a repository that matters, also protect the default branch on GitHub and keep deploy keys away from the agent.
 
 ## Leave it running
 
