@@ -45,4 +45,4 @@ This makes the docs public at `https://bt-stack.diamondjdev.me`. From the reposi
 ~/Documents/firefly/deploy/ship.sh bt-stack-docs . site/deploy/firefly.yaml
 ```
 
-Run it again after a merge to publish what changed. Firefly has no automatic deploys yet, and its rules ask for the owner's approval on each run.
+The public site does not update by itself. A merge or a push changes nothing there until someone runs this command again. Firefly's rules ask for the owner's approval on each run.

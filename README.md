@@ -46,7 +46,7 @@ The installer links the apps to this folder, so edits are live in the next chat.
 
 ## The guide
 
-To read all of this as a website, run `npm ci` and `npm run dev` in `site/`: [how it works](site/README.md).
+Read all of this as a website at <https://bt-stack.diamondjdev.me>. The public site does not update by itself. It changes when the owner deploys it again, so it can be behind this repository. To see the current version, run `npm ci` and `npm run dev` in `site/`: [how it works](site/README.md).
 
 Ten pages on working this way: [start here](plugin/docs/guide/README.md). Lauren Tan wrote them for pstack in Cursor. They now describe BT stack in Claude Code and Codex.
 
