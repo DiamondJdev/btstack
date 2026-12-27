@@ -7,7 +7,9 @@ let index
 const loadIndex = () => {
   index ??= fetch(new URL('search.json', import.meta.url))
     .then((response) => {
-      if (!response.ok) throw new Error(`search.json returned ${response.status}`)
+      // Each build has its own asset folder, so an old tab asks for one that is gone.
+      if (response.status === 404) throw new Error('These docs were updated. Reload the page to search.')
+      if (!response.ok) throw new Error('Search could not load. Try again in a moment.')
       return response.json()
     })
     .catch((error) => {
@@ -65,7 +67,8 @@ export function openPalette() {
       pages = await loadIndex()
     } catch (error) {
       console.error(error)
-      results.replaceChildren(element('p', { textContent: 'Search could not load. Check your connection and type again.' }))
+      const offline = error instanceof TypeError
+      results.replaceChildren(element('p', { textContent: offline ? 'Search could not load. Check your connection and type again.' : error.message }))
       return
     }
     if (input.value.trim() !== query) return

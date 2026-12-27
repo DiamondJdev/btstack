@@ -3,7 +3,9 @@ import { before, test } from 'node:test'
 import { search } from '../assets/search.js'
 import { buildSite } from '../lib/build.mjs'
 import { brokenLinks } from '../lib/links.mjs'
+import { resolveLink } from '../lib/content.mjs'
 import { list } from '../lib/repo.mjs'
+import { startServer } from '../lib/serve.mjs'
 
 let files
 let find
@@ -70,4 +72,33 @@ test('search puts the page that answers first', () => {
 test('search needs every word, and finds nothing for nonsense', () => {
   assert.deepEqual(find('worktree zzzz'), [])
   assert.deepEqual(find('   '), [])
+})
+
+test('search ignores punctuation around words', () => {
+  assert.equal(find('babysit:')[0], '/playbooks/babysit/')
+  assert.equal(find('autopilot - full')[0], '/playbooks/autopilot-full/')
+  assert.equal(find('/bt-stack:how')[0], '/skills/how/')
+})
+
+test('a link to a Markdown file that is gone stops the build', () => {
+  const from = 'plugin/skills/how/SKILL.md'
+  assert.throws(() => resolveLink('references/gone.md', from, new Map()), /plugin\/skills\/how\/SKILL\.md links to references\/gone\.md/)
+  assert.equal(resolveLink('../../../LICENSE', from, new Map()), null)
+})
+
+test('the Markdown to copy links to pages of the site', () => {
+  const markdown = files.get('/understand/index.md')
+  assert.match(markdown, /\]\(\/skills\/how\/\)/)
+  assert.match(markdown, /\]\(\/images\/understanding\.jpg\)/)
+  assert.doesNotMatch(markdown, /\]\(\.\.?\//)
+})
+
+test('the local server survives an address it cannot read', async () => {
+  const server = await startServer({ files: () => files })
+  const get = async (path) => (await fetch(server.url + path)).status
+  try {
+    assert.deepEqual([await get('//'), await get('/%'), await get('/')], [404, 404, 200])
+  } finally {
+    server.close()
+  }
 })

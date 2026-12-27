@@ -14,6 +14,7 @@
   --muted: #8a8f98;
   --accent: #9aa8e8;
   --done: #7fd6a3;
+  --failed: #f0958a;
   --sans: Inter, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --radius: 8px;
@@ -44,6 +45,7 @@ main:focus { outline: 0 }
 .pill svg { width: 15px; height: 15px }
 .round:hover, .pill:hover { background: var(--raised); border-color: var(--line-strong); color: var(--bright) }
 .copied { color: var(--done) !important }
+.failed { color: var(--failed) !important }
 
 /* Sidebar */
 .side { position: sticky; top: 0; display: flex; flex: none; flex-direction: column; width: 280px; height: 100dvh; border-right: 1px solid var(--line); background: var(--bg) }

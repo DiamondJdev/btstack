@@ -98,6 +98,51 @@ test('the outline marks the section being read', async () => {
   await shot(page, 'outline')
 })
 
+test('a failed copy says so, and the button recovers after a second try', async () => {
+  const page = await open('/prompts/')
+  await page.evaluate(() => {
+    navigator.clipboard.write = () => Promise.reject(new Error('expected in this test'))
+  })
+  await page.click('.copy')
+  assert.equal(await page.$eval('.copy', (button) => button.getAttribute('aria-label')), 'Copy failed')
+  await page.click('[data-action="copy-page"]')
+  await page.waitForFunction(() => document.querySelector('.pill span').textContent === 'Copy failed')
+  await page.click('[data-action="copy-page"]')
+  await page.waitForFunction(() => document.querySelector('.pill span').textContent === 'Copy page')
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 1600)))
+  assert.equal(await page.$eval('.pill span', (node) => node.textContent), 'Copy page')
+  assert.equal(await page.$eval('.copy', (button) => button.getAttribute('aria-label')), 'Copy prompt')
+})
+
+test('search in a tab from before a deploy asks for a reload', async () => {
+  const page = await open('/')
+  await page.evaluate(() => {
+    const load = window.fetch
+    window.fetch = (url, ...rest) => (String(url).endsWith('search.json') ? Promise.resolve(new Response('', { status: 404 })) : load(url, ...rest))
+  })
+  await page.click('.side [data-action="search"]')
+  await page.waitForSelector('.results p')
+  assert.match(await page.$eval('.results p', (node) => node.textContent), /Reload the page/)
+})
+
+test('a malformed hash does not stop the diagrams', async () => {
+  const page = await open('/route-work/#100%')
+  await page.waitForSelector('.diagram svg')
+})
+
+test('leaving through the phone menu closes it, so Back shows the page', async () => {
+  const page = await open('/', PHONE)
+  await page.tap('.burger')
+  await settle(page)
+  assert.equal(
+    await page.evaluate(() => {
+      dispatchEvent(new PageTransitionEvent('pagehide'))
+      return document.body.classList.contains('menu-open')
+    }),
+    false,
+  )
+})
+
 test('a page that does not exist returns 404 with a way back', async () => {
   const page = await chrome.browser.newPage()
   const response = await page.goto(`${chrome.site}/nope/`)
@@ -107,4 +152,4 @@ test('a page that does not exist returns 404 with a way back', async () => {
   await shot(page, 'overview')
 })
 
-test('no page logged an error', () => assert.deepEqual(chrome.problems, []))
+test('no page logged an error', () => assert.deepEqual(chrome.problems.filter((problem) => !problem.includes('expected in this test') && !problem.includes('These docs were updated')), []))

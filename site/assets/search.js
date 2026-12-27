@@ -7,7 +7,12 @@ const KIND = { guide: 1.5, index: 1.5, reference: 1.2, file: 0.6 }
 const FOLDED = 0.4
 const PER_PAGE = 2
 
-export const terms = (query) => query.toLowerCase().split(/[^\p{L}\p{N}$/:<>.-]+/u).filter(Boolean)
+export const terms = (query) =>
+  query
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}$/:.-]+/u)
+    .map((word) => word.replace(/^[:.-]+|[:./-]+$/g, ''))
+    .filter((word) => /[\p{L}\p{N}]/u.test(word))
 
 const LETTER = '[\\p{L}\\p{N}]'
 

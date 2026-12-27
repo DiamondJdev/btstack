@@ -15,31 +15,35 @@ function writeClipboard(text) {
 }
 
 async function copy(button, text) {
-  if (button.classList.contains('copied')) return
+  if (button.dataset.busy) return
+  button.dataset.busy = 'true'
   const label = $('span', button)
-  const [image, words] = [$('svg', button).outerHTML, label?.textContent]
-  const show = (picture, message) => {
-    $('svg', button).outerHTML = picture
-    if (label) label.textContent = message
+  const before = { image: $('svg', button).outerHTML, text: label?.textContent, name: button.getAttribute('aria-label') }
+  const show = ({ image, text: words, name }, state) => {
+    $('svg', button).outerHTML = image
+    if (label) label.textContent = words
+    else button.setAttribute('aria-label', name)
+    button.classList.toggle('copied', state === 'copied')
+    button.classList.toggle('failed', state === 'failed')
   }
   try {
     await writeClipboard(text)
-    show(icons.check, 'Copied')
-    button.classList.add('copied')
+    show({ image: icons.check, text: 'Copied', name: 'Copied' }, 'copied')
   } catch (error) {
     console.error(error)
-    show(image, 'Copy failed')
+    show({ image: icons.x, text: 'Copy failed', name: 'Copy failed' }, 'failed')
   }
   setTimeout(() => {
-    show(image, words)
-    button.classList.remove('copied')
+    show(before)
+    delete button.dataset.busy
   }, COPIED_MS)
 }
 
 const pageMarkdown = async () => {
   const response = await fetch(`${location.pathname.replace(/index\.html$/, '')}index.md`)
   if (!response.ok) throw new Error(`The Markdown for this page returned ${response.status}`)
-  return response.text()
+  // The file has links like /setup/. Pasted elsewhere, they need this site's address.
+  return (await response.text()).replaceAll('](/', `](${location.origin}/`)
 }
 
 function toggleMenu(open = !document.body.classList.contains('menu-open')) {
@@ -75,7 +79,8 @@ document.addEventListener('keydown', (event) => {
 
 /** A link into the folded source of a skill has to open the fold first. */
 function openFoldAtHash() {
-  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))
+  // The browser has already decoded and matched a valid hash.
+  const target = location.hash && document.querySelector(':target')
   const fold = target && target.closest('details')
   if (!fold || fold.open) return
   fold.open = true
@@ -157,5 +162,7 @@ setUpFilter()
 setUpOutline()
 openFoldAtHash()
 addEventListener('hashchange', openFoldAtHash)
+// Back can restore this page exactly as it was left.
+addEventListener('pagehide', () => toggleMenu(false))
 // Without the script the diagram's source text stays readable.
 drawDiagrams().catch((error) => console.error('Could not draw the diagrams', error))

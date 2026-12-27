@@ -52,7 +52,8 @@ const BUILDERS = { guide: guidePage, index: indexPage, reference: referencePage,
 
 function buildPage(stub, context) {
   const source = stripFrontmatter(read(stub.file)).trim()
-  return { ...stub, ...BUILDERS[stub.kind](stub, source, context) }
+  const page = { ...stub, ...BUILDERS[stub.kind](stub, source, context) }
+  return { ...page, markdown: withSiteLinks(page.markdown, stub.file, context.urls) }
 }
 
 function render(markdown, file, { urls, images }) {
@@ -61,20 +62,33 @@ function render(markdown, file, { urls, images }) {
     image: (href) => {
       const target = path.posix.join(path.posix.dirname(file), href)
       images.add(target)
-      return `/images/${path.posix.basename(target)}`
+      return imageUrl(target)
     },
   })
 }
 
+const imageUrl = (file) => `/images/${path.posix.basename(file)}`
+
+/** Rewrites relative links for the copy of a page that people paste elsewhere. Code blocks stay as they are. */
+function withSiteLinks(markdown, file, urls) {
+  return markdown.replace(/^```[\s\S]*?^```$|(!?)\[([^\]]*)\]\(([^)\s]+)\)/gm, (match, bang, text, href) => {
+    if (!href) return match
+    if (bang) return `![${text}](${imageUrl(href)})`
+    const target = resolveLink(href, file, urls)
+    return target ? `[${text}](${target.href})` : text
+  })
+}
+
 /** A Markdown file that a page links to but the sidebar does not list still gets a page. */
-function resolveLink(href, file, urls) {
+export function resolveLink(href, file, urls) {
   if (/^https?:/.test(href)) return { href, external: true }
   const [target, anchor] = href.split('#')
   const hash = anchor ? `#${anchor}` : ''
   if (!target) return { href: hash }
   const full = path.posix.join(path.posix.dirname(file), target).replace(/\/$/, '')
   if (!urls.has(full)) {
-    if (!full.endsWith('.md') || !isFile(full)) return null
+    if (!full.endsWith('.md')) return null
+    if (!isFile(full)) throw new Error(`${file} links to ${href}, which does not exist`)
     urls.set(full, `/files/${full.replace(/\.md$/, '')}/`)
   }
   return { href: urls.get(full) + hash }

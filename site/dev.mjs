@@ -8,7 +8,7 @@ import { startServer } from './lib/serve.mjs'
 const PORT = Number(process.env.PORT ?? 4321)
 const SITE = path.join(ROOT, 'site')
 const DIST = path.join(SITE, 'dist')
-const WATCHED = ['plugin', 'help', 'site/lib', 'site/assets']
+const WATCHED = ['plugin', 'help', 'evals', 'site/lib', 'site/assets']
 // Polls, because an open connection per tab runs into the browser's limit of six.
 const RELOAD = `<script>
   let build
@@ -40,12 +40,15 @@ function build() {
 let site = build()
 if (!site) process.exit(1)
 let timer
-for (const dir of WATCHED) {
-  fs.watch(path.join(ROOT, dir), { recursive: true }, () => {
-    clearTimeout(timer)
-    // A failed build prints its error and keeps the last good site up.
-    timer = setTimeout(() => (site = build() ?? site), 100)
-  })
+function rebuildSoon() {
+  clearTimeout(timer)
+  // A failed build prints its error and keeps the last good site up.
+  timer = setTimeout(() => (site = build() ?? site), 100)
 }
+for (const dir of WATCHED) {
+  fs.watch(path.join(ROOT, dir), { recursive: true }, rebuildSoon)
+}
+// Files such as code.md sit in the root, next to folders the site does not read.
+fs.watch(ROOT, (_, name) => name?.endsWith('.md') && rebuildSoon())
 const { url } = await startServer({ port: PORT, inject: RELOAD, files: () => site.files, routes: { '/__build': () => site.id } })
 console.log(`Docs at ${url}`)

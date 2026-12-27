@@ -13,7 +13,7 @@ const ASSET_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../as
 const require = createRequire(import.meta.url)
 const packageFile = (name) => fs.readFileSync(require.resolve(name))
 
-const UI_ICONS = ['check', 'copy', 'file-text', 'search']
+const UI_ICONS = ['check', 'copy', 'search', 'x']
 
 function loadAssets() {
   const own = Object.fromEntries(

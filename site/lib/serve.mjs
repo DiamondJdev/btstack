@@ -18,7 +18,7 @@ const TYPES = {
  */
 export function startServer({ files, port = 0, inject = '', routes = {} }) {
   const server = http.createServer((request, response) => {
-    const { pathname } = new URL(request.url, 'http://localhost')
+    const pathname = request.url.split('?')[0]
     if (routes[pathname]) return response.end(routes[pathname]())
     const site = files()
     const wanted = pathname.endsWith('/') ? `${pathname}index.html` : pathname
