@@ -6,7 +6,7 @@
 python3 evals/run.py --runs 3 --model opus
 ```
 
-It uses your Claude plan. The run below cost $12.63 at API prices and took a few minutes. For a cheap check, add `--only refund --runs 1`.
+It uses your Claude plan. The run below cost $12.63 at API prices and took a few minutes. For a cheap check, add `--only refund --runs 1`. The `firefly` task needs a private repo and is skipped without it.
 
 ## Results, 2026-12-26
 
