@@ -49,6 +49,7 @@ One bug came up on the way. The worktree cleanup script looked for chats only in
 | Its rule to keep links to issues or RFCs that explain a limit | Not carried into `deslop` | Restored |
 | Main README | Marketing and install steps. Its tables repeat the guide | Minor |
 | `statechart` tests, 443 files, 4.1 MB | Only for developing that tool. Its `npm test` no longer runs, the tool itself is complete | Minor |
+| `statechart` skill | Nobody used it, and it was about 10,200 lines of scripts with no tests here | Removed on 2026-12-26 |
 | Plugin manifests | Removed when the stack moved to a standalone skill | Restored for Claude Code and Codex |
 
 ## Main instructions (`poteto-mode`)
