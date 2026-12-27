@@ -55,7 +55,7 @@ Run it with no argument and it finds the classes from history on its own. `/bt-s
 /bt-stack:no-prose
 ```
 
-[`/bt-stack:no-prose`](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/**`, `.claude/skills/**`, `.agents/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
+[`/bt-stack:no-prose`](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/**`, `.claude/skills/**`, `.agents/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
 
 `/bt-stack:correct` and `/bt-stack:no-prose` split the work. `/bt-stack:correct` starts from recurring agent mistakes and encodes fixes. `/bt-stack:no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
@@ -67,7 +67,7 @@ When you already know the workflow you want to capture:
 /bt-stack write a skill for verifying database migrations in this repo
 ```
 
-Writing a skill matches the [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md), which uses your `build-skill` skill, checks the frontmatter and links, and ships the result through the [handoff steps](../../../handoff.md). Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
+Writing a skill matches the [Authoring or modifying a skill playbook](../../playbooks/authoring-a-skill.md), which uses your `build-skill` skill, checks the frontmatter and links, and ships the result through the [handoff steps](../../../handoff.md). Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
 
 Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/bt-stack:create-verification-skill`](../../skills/create-verification-skill/SKILL.md) and [`/bt-stack:maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/bt-stack:create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) and [`/bt-stack:maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
 
@@ -97,7 +97,7 @@ When a skill keeps missing and you know what it should do, change and test it in
 
 Asking for the eval up front keeps the edit honest. A fix written from one bad session tends to overfit that session, and over many edits the skill drifts. The eval catches the drift before it ships.
 
-The [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) is built around one failure mode, the observer effect. An agent that knows it's being evaluated behaves differently. So candidate agents get an organic-looking task in sanitized directories, never the words "eval" or "candidate", and never each other's existence. One judge scores all outputs under neutral labels, and chain-following gets graded from which files each candidate actually read, not from what it claims.
+The [Eval playbook](../../playbooks/eval.md) is built around one failure mode, the observer effect. An agent that knows it's being evaluated behaves differently. So candidate agents get an organic-looking task in sanitized directories, never the words "eval" or "candidate", and never each other's existence. One judge scores all outputs under neutral labels, and chain-following gets graded from which files each candidate actually read, not from what it claims.
 
 Read every output yourself before accepting the verdict. If you disagree with the judge, suspect the rubric before you suspect your judgment.
 

@@ -44,7 +44,7 @@ Never cut these to save lines: checking input from outside, error handling that 
 
 ## Playbooks
 
-In `plugin/skills/poteto-mode/playbooks/`. Skip a step that is bigger than the task, and say which.
+In `plugin/playbooks/`. Skip a step that is bigger than the task, and say which.
 
 | Work | File |
 |---|---|

@@ -18,7 +18,7 @@ To pick a skill yourself, type its name: `/bt-stack:how` in Claude Code, `$bt-st
 | Rules for subagents | `worker.md` and [Poteto agent](plugin/agents/poteto-agent.md) |
 | Help, and prompts to copy | `plugin/skills/poteto-help/SKILL.md`, `help/` |
 | One skill | `plugin/skills/<name>/SKILL.md` |
-| One playbook | `plugin/skills/poteto-mode/playbooks/` |
+| One playbook | `plugin/playbooks/` |
 | Which model does what | `plugin/skills/setup-bt-stack/SKILL.md` |
 
 Run `python3 scripts/check.py` after an edit. To see whether an edit helps, run `python3 evals/run.py`: [how it works](evals/README.md).
