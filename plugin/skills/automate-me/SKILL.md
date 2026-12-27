@@ -1,6 +1,6 @@
 ---
 name: automate-me
-description: "Use for \"automate me\", \"create/update/refresh my -mode skill\", \"turn/capture my preferences or working style into a skill\", or wanting agents to follow how the user works. Drafts or revises a personal -mode skill via build-skill, optionally pulling fresh evidence from recent transcripts."
+description: "Use for \"automate me\", \"create/update/refresh my -mode skill\", \"turn/capture my preferences or working style into a skill\", or wanting agents to follow how the user works. Drafts or revises a personal -mode skill, optionally pulling fresh evidence from recent transcripts."
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,7 @@ If this chat has not loaded BT stack yet, read `~/.agents/skills/bt-stack/SKILL.
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
-This skill orchestrates three others: an inline mining pass (see step 1), the user's `build-skill` skill (authoring), and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.
+This skill orchestrates three others: an inline mining pass (see step 1), `plugin/playbooks/authoring-a-skill.md` (authoring), and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.
 
 ## Flow
 
@@ -66,7 +66,7 @@ This stack's `SKILL.md` and `code.md` show the shape. Read them for granularity.
 
 ### 4. Draft the skill
 
-Use the user's `build-skill` skill to author the skill. Placement:
+Follow step 1 of `plugin/playbooks/authoring-a-skill.md` to author the skill. Placement:
 
 - Path: keep an existing mode skill where it is. Put a new one in `~/.agents/skills/<handle>-mode/SKILL.md`, which Codex reads, and link it from `~/.claude/skills/<handle>-mode` for Claude Code. Use the same two folders inside the project when it should apply only there.
 - Handle: the user's first name or chosen identifier.
@@ -101,5 +101,5 @@ Run a description-optimization loop only if the skill's trigger accuracy turns o
 
 ## When not to use
 
-- User wants a task-specific skill (not working conventions): `build-skill` alone, no mining required.
+- User wants a task-specific skill (not working conventions): `plugin/playbooks/authoring-a-skill.md` alone, no mining required.
 - User wants to capture one narrow workflow (e.g. "how I write commit messages"). That's a regular skill, not a mode skill.

@@ -59,7 +59,7 @@ In `plugin/playbooks/`. Skip a step that is bigger than the task, and say which.
 | Take over or pause work | `session-pickup.md`, `pause-safely.md` |
 | Watch a PR, land a stack | `babysit.md`, `shipping.md` |
 | Many PRs at once | `autopilot-full.md`, `autopilot-stack.md` |
-| Skill or prompt change | the `build-skill` skill, then `eval.md` |
+| Skill or prompt change | `authoring-a-skill.md`, then `eval.md` |
 | Clean up worktrees | `worktree-cleanup.md` |
 | Large, cross-cutting, to be reviewed after stepping away, or none of these fits | `plugin/skills/figure-it-out/SKILL.md`. It picks the phases. A playbook above can still run one of them |
 

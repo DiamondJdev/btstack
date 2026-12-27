@@ -30,7 +30,7 @@ In every guide:
 
 - "The **name** skill", `/name` or `/bt-stack:name` means `plugin/skills/<name>/SKILL.md`.
 - When a guide says to start a subagent, the user is asking you for that subagent. Start it, even when you could do the step yourself.
-- To let the user pick between options, use `AskUserQuestion` in Claude Code and plain text in Codex.
+- To let the user pick between options, use `AskUserQuestion` in Claude Code and plain text in other apps.
 - When a step needs a tool this app does not have, skip it, say so in one line, and keep going.
 
 A specialist skill the user has installed (design, marketing, Obsidian, documents) still runs its own job. This stack sets the style around it.

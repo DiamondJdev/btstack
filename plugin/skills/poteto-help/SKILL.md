@@ -39,12 +39,12 @@ When the model rule is missing and it matters, ask whether the user wants to pic
 
 ## Get set up
 
-BT stack is one folder, linked into `~/.agents/skills` for Codex and `~/.claude/skills` for Claude Code. Edits to it are live in the next chat. `README.md` says which file to edit for what.
+BT stack is one folder, linked into `~/.agents/skills` for Codex, OpenCode and Freebuff, and `~/.claude/skills` for Claude Code. Edits to it are live in the next chat. `README.md` says which file to edit for what.
 
 1. Run [`/bt-stack:setup-bt-stack`](../setup-bt-stack/SKILL.md) once to choose models. It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 2. Start a real task with `/bt-stack`, a goal, and a check that can pass or fail.
 
-If the user forgets the command, the rule in `~/.claude/rules/common/bt-stack.md` (Claude Code) or `~/.codex/AGENTS.md` (Codex) loads the stack anyway. Offer to word their first prompt with them, per `help/prompting.md`.
+If the user keeps forgetting the command, offer the rule in [guide page 1](../../docs/guide/01-setup.md#load-the-stack-without-typing-it), which loads the stack anyway. Offer to word their first prompt with them, per `help/prompting.md`.
 
 If cost is the worry, say where the tokens go and how to spend fewer. The stack spends extra tokens on subagents, review panels, and the code review it runs on every finished change. Rerun `/bt-stack:setup-bt-stack` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on a cheaper one. A shorter panel list runs fewer subagents, one for each entry.
 
@@ -111,7 +111,7 @@ Close calls:
 What works differently here:
 
 - `/bt-stack:deslop` finds everything a diff can lose. `/bt-stack:no-comments` looks only at comments and silenced lint rules. `control-cli` and `control-ui` are in `tools/`.
-- The user's own `build-skill` skill writes new skills.
+- `authoring-a-skill.md` in `plugin/playbooks/` writes new skills. It uses the user's own `build-skill` skill if there is one.
 - `/loop` is built into Claude Code. Codex has none.
 
 ## Playbooks and principles
@@ -151,7 +151,7 @@ For a run that drifts, `help/prompting.md` has one-line steers. [Guide page 10](
 - To change a rule, edit the file that `README.md` names for it, then run `python3 scripts/check.py`.
 - [`automate-me`](../automate-me/SKILL.md) drafts a personal mode skill from the user's own history, to use alongside the stack.
 - [`reflect`](../reflect/SKILL.md) after a session turns its lessons into skill edits the user approves.
-- `/bt-stack write a skill for <workflow>` runs the `build-skill` skill. The eval playbook tests a skill change blind.
+- `/bt-stack write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 
 [Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.

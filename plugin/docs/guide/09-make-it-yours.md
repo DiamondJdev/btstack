@@ -10,7 +10,7 @@ Start smaller than you think. You don't need many skills on day one. Prompt plai
 /bt-stack:automate-me
 ```
 
-You don't describe your style, because [`/bt-stack:automate-me`](../../skills/automate-me/SKILL.md) reads it out of your history. It reads your recent Claude Code and Codex chats in this project for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. It drafts `~/.agents/skills/<your-name>-mode/SKILL.md` through your `build-skill` skill, links it for Claude Code, checks the draft against [the **unslop** skill](../../skills/unslop/SKILL.md), and opens a PR from a worktree so you review it like any other change.
+You don't describe your style, because [`/bt-stack:automate-me`](../../skills/automate-me/SKILL.md) reads it out of your history. It reads your recent Claude Code and Codex chats in this project for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. It drafts `~/.agents/skills/<your-name>-mode/SKILL.md` through the [authoring playbook](../../playbooks/authoring-a-skill.md), links it for Claude Code, checks the draft against [the **unslop** skill](../../skills/unslop/SKILL.md), and opens a PR from a worktree so you review it like any other change.
 
 Run it again whenever your habits drift:
 
@@ -67,7 +67,7 @@ When you already know the workflow you want to capture:
 /bt-stack write a skill for verifying database migrations in this repo
 ```
 
-Writing a skill matches the [Authoring or modifying a skill playbook](../../playbooks/authoring-a-skill.md), which uses your `build-skill` skill, checks the frontmatter and links, and ships the result through the [handoff steps](../../../handoff.md). Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
+Writing a skill matches the [Authoring or modifying a skill playbook](../../playbooks/authoring-a-skill.md), which uses your `build-skill` skill if you have one, checks the frontmatter and links, and ships the result through the [handoff steps](../../../handoff.md). Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
 
 Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/bt-stack:create-verification-skill`](../../skills/create-verification-skill/SKILL.md) and [`/bt-stack:maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/bt-stack:create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) and [`/bt-stack:maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
 
