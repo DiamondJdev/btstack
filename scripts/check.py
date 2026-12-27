@@ -60,7 +60,7 @@ code = (ROOT / "code.md").read_text()
 for folder in (SKILLS).glob("principle-*"):
     if not re.search(rf"^- `{folder.name.removeprefix('principle-')}`: \S", code, re.M):
         errors.append(f"code.md: does not say when {folder.name} applies")
-# This stack runs in Claude Code and Codex only.
+# This stack does not run in Cursor.
 cursor = re.compile(r"\bCursor\b|\.cursor\b|cursor-|\.mdc\b|\bAskQuestion|generalPurpose|agent-transcripts|[Gg]emini|[Gg]rok|"
                     r"claude-(?:opus|fable|sonnet|haiku)-\d[\d-]*-(?:low|medium|high|xhigh|max|fast)\b|[Bb]ugbot|\borigin pr\b|Origin's|app table|apps\.md|run_in_background|"
                     r"cloud_base_branch|cloud agent|update_state|Custom Mode|create-skill\b|comment-sicko|\*\*poteto-mode\*\*")
