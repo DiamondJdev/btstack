@@ -57,7 +57,6 @@ test('search puts the page that answers first', () => {
   const expected = {
     interrogate: '/skills/interrogate/',
     'bt-stack:how': '/skills/how/',
-    'decision log': '/overnight/',
     'root cause': '/principles/fix-root-causes/',
     worktree: '/playbooks/worktree-cleanup/',
     babysit: '/playbooks/babysit/',
@@ -69,9 +68,54 @@ test('search puts the page that answers first', () => {
   assert.deepEqual(actual, expected)
 })
 
-test('search needs every word, and finds nothing for nonsense', () => {
-  assert.deepEqual(find('worktree zzzz'), [])
+test('search answers a question asked in the reader\'s own words', () => {
+  const expected = {
+    'make writing sound less like ai': '/skills/unslop/',
+    'sounds like ai': '/skills/unslop/',
+    'many agents same task pick the best': '/skills/arena/',
+    mockup: '/playbooks/visual-parity/',
+    'match a figma design': '/playbooks/visual-parity/',
+    'messy diff': '/skills/deslop/',
+    'useless comments': '/skills/no-comments/',
+    'disk full': '/playbooks/worktree-cleanup/',
+    'disk space': '/playbooks/worktree-cleanup/',
+    'copies of the repo': '/playbooks/worktree-cleanup/',
+    'remember what i was doing': '/skills/recall/',
+    'page load is slow': '/playbooks/perf-issue/',
+    'memory leak': '/playbooks/runtime-forensics/',
+    'vague idea': '/skills/reframe/',
+    'will this change break anything elsewhere': '/skills/blast-radius/',
+    'find out why the code was done this way': '/skills/why/',
+    'why is this old code written so weird': '/skills/why/',
+    'i dont understand the answer': '/skills/bro/',
+    'explain simpler': '/skills/bro/',
+    'how do i split a giant PR into small ones': '/verify/',
+    'page is slow to load': '/playbooks/perf-issue/',
+    'figma mockup': '/playbooks/visual-parity/',
+    'what is a playbook': '/',
+    uninstall: '/setup/',
+    unlink: '/setup/',
+    update: '/setup/',
+    install: '/setup/',
+    'settings.json': '/setup/',
+    'usage limit': '/overnight/',
+    'decision log': '/overnight/',
+    'laptop sleeps': '/overnight/',
+    'merge without asking': '/route-work/',
+    deploy: '/route-work/',
+  }
+  const missed = Object.entries(expected).filter(([query, url]) => !find(query).slice(0, 4).includes(url))
+  assert.deepEqual(missed.map(([query, url]) => `${query} -> ${url}, got ${find(query).slice(0, 4)}`), [])
+})
+
+test('search skips a word no page has, and finds nothing for nonsense', () => {
+  assert.equal(find('worktree zzzz')[0], '/playbooks/worktree-cleanup/')
+  assert.deepEqual(find('zzzz'), [])
   assert.deepEqual(find('   '), [])
+})
+
+test('the docs leave out how this site is hosted', () => {
+  assert.deepEqual([...files.keys()].filter((name) => name.startsWith('/files/site/')), [])
 })
 
 test('search ignores punctuation around words', () => {

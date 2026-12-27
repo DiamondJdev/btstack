@@ -6,7 +6,7 @@ export const NAV = [
     group: 'Get started',
     pages: [
       { url: '/', file: `${GUIDE}/README.md`, icon: 'book-open', title: 'Overview' },
-      { url: '/setup/', file: `${GUIDE}/01-setup.md`, icon: 'download' },
+      { url: '/setup/', file: `${GUIDE}/01-setup.md`, icon: 'download', title: 'Install and set up' },
       { url: '/route-work/', file: `${GUIDE}/02-poteto-mode.md`, icon: 'route' },
     ],
   },

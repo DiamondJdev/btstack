@@ -34,14 +34,14 @@ function highlight(code, language) {
     .replace(/&lt;([^&\n]+?)&gt;/g, '<span class="placeholder">&lt;$1&gt;</span>')
     .replace(/(^|[\s(])([/$]bt-stack(?::[\w-]+)?|\/loop)(?![\w-])/gm, '$1<span class="command">$2</span>')
   return language === 'bash'
-    ? placeholders.replace(/^(git|cd|python3|codex|mkdir|cp|ln|npm)\b/gm, '<span class="command">$1</span>')
+    ? placeholders.replace(/^(git|cd|python3|codex|mkdir|cp|rm|ln|npm)\b/gm, '<span class="command">$1</span>')
     : placeholders
 }
 
 export function codeBlock(code, language = 'text', className = '') {
   const label = LABELS[language] ?? 'Code'
-  const wrap = language === 'text' ? ' wrap' : ''
-  return `<div class="code${wrap}${className}"><button class="copy" type="button" aria-label="Copy ${label.toLowerCase()}"></button><pre tabindex="0"><code>${highlight(code, language)}</code></pre></div>`
+  const wraps = language === 'text'
+  return `<div class="code${wraps ? ' wrap' : ''}${className}"><button class="copy" type="button" aria-label="Copy ${label.toLowerCase()}"></button><pre${wraps ? '' : ' tabindex="0"'}><code>${highlight(code, language)}</code></pre></div>`
 }
 
 const isPrompt = (code) => /^[/$]bt-stack/.test(code) && code.length > LONG_PROMPT

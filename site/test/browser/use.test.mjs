@@ -65,6 +65,9 @@ test('the filter narrows the skill list and says when nothing matches', async ()
   const names = () => page.$$eval('.item', (items) => items.filter((item) => item.checkVisibility()).map((item) => item.querySelector('strong').textContent))
   assert.ok((await names()).includes('/bt-stack:create-verification-skill'))
   assert.ok(!(await names()).includes('/bt-stack:bro'))
+  await page.$eval('.filter input', (input) => (input.value = ''))
+  await page.type('.filter input', 'vague')
+  assert.deepEqual(await names(), ['/bt-stack:reframe'])
   await page.type('.filter input', 'zzz')
   assert.equal(await visible(page, '.none'), true)
 })
@@ -98,12 +101,27 @@ test('the outline marks the section being read', async () => {
   await shot(page, 'outline')
 })
 
+test('copying works in a browser that blocks the clipboard API', async () => {
+  const page = await open('/prompts/')
+  await page.bringToFront()
+  await page.evaluate(() => {
+    navigator.clipboard.write = () => Promise.reject(new Error('expected in this test'))
+    document.addEventListener('copy', () => (window.copied = getSelection().toString() || document.activeElement.value))
+  })
+  await page.click('.copy')
+  await page.waitForSelector('.copy.copied')
+  assert.match(await page.evaluate(() => window.copied), /^\/bt-stack read <thread>\. restate/)
+  assert.equal(await page.evaluate(() => document.activeElement.className.includes('copy')), true)
+})
+
 test('a failed copy says so, and the button recovers after a second try', async () => {
   const page = await open('/prompts/')
   await page.evaluate(() => {
     navigator.clipboard.write = () => Promise.reject(new Error('expected in this test'))
+    document.execCommand = () => false
   })
   await page.click('.copy')
+  assert.match(await page.evaluate(() => getSelection().toString()), /^\/bt-stack read <thread>/)
   assert.equal(await page.$eval('.copy', (button) => button.getAttribute('aria-label')), 'Copy failed')
   await page.click('[data-action="copy-page"]')
   await page.waitForFunction(() => document.querySelector('.pill span').textContent === 'Copy failed')
@@ -152,4 +170,4 @@ test('a page that does not exist returns 404 with a way back', async () => {
   await shot(page, 'overview')
 })
 
-test('no page logged an error', () => assert.deepEqual(chrome.problems.filter((problem) => !problem.includes('expected in this test') && !problem.includes('These docs were updated')), []))
+test('no page logged an error', () => assert.deepEqual(chrome.problems.filter((problem) => !problem.includes('expected in this test') && !problem.includes('The browser blocked copying') && !problem.includes('These docs were updated')), []))

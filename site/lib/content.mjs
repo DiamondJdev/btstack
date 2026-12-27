@@ -6,6 +6,8 @@ import { parseReference } from './reference.mjs'
 import { codeBlock, plainText, renderMarkdown, stripFrontmatter } from './markdown.mjs'
 
 const GUIDE_DIR = 'plugin/docs/guide'
+// How this site is built and hosted is no use to a reader of the docs.
+const UNPUBLISHED = 'site/'
 const NAV_LINE = /\n(?:Next: |Back to the )\[[^\n]*\n*$/
 
 const withoutTitle = (markdown) => markdown.replace(/^\s*#{1,3} .*\n/, '')
@@ -89,6 +91,7 @@ export function resolveLink(href, file, urls) {
   if (!urls.has(full)) {
     if (!full.endsWith('.md')) return null
     if (!isFile(full)) throw new Error(`${file} links to ${href}, which does not exist`)
+    if (full.startsWith(UNPUBLISHED)) return null
     urls.set(full, `/files/${full.replace(/\.md$/, '')}/`)
   }
   return { href: urls.get(full) + hash }
@@ -109,6 +112,7 @@ function indexPage(stub, source, { references }) {
     name: entry.name,
     label: heading(entry.name),
     text: plainText(firstSentence(entry.description)),
+    more: plainText([entry.description, ...entry.when].join(' ')),
   }))
   return {
     title: titleOf(source),

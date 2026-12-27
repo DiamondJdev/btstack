@@ -50,7 +50,7 @@ function outline(page) {
 function indexList(page) {
   const label = `Filter ${page.title.toLowerCase()}`
   const rows = page.items.map(
-    (item) => `<a class="item" href="${item.url}"><strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.text)}</span></a>`,
+    (item) => `<a class="item" href="${item.url}" data-more="${escapeHtml(item.more)}"><strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.text)}</span></a>`,
   )
   return `<label class="filter" hidden>${icon('search')}<input type="search" placeholder="${label}" aria-label="${label}" autocomplete="off"></label>
 <div class="index ${page.index}">${rows.join('')}</div><p class="none" role="status" hidden>Nothing matches. Try a shorter word.</p>`

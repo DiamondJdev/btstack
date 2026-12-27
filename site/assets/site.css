@@ -45,6 +45,7 @@ main:focus { outline: 0 }
 .pill svg { width: 15px; height: 15px }
 .round:hover, .pill:hover { background: var(--raised); border-color: var(--line-strong); color: var(--bright) }
 .copied { color: var(--done) !important }
+.offscreen { position: fixed; top: 0; left: -9999px }
 .failed { color: var(--failed) !important }
 
 /* Sidebar */
@@ -102,12 +103,15 @@ th, td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-a
 th { color: var(--bright); font-weight: 600 }
 
 /* Code */
-code { font-family: var(--mono) }
+/* The font would join the "-<" in /verify-<app> into an arrow. */
+code { font-family: var(--mono); font-variant-ligatures: none }
 :not(pre) > code { padding: 1px 4px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--raised); color: var(--bright); font-size: .86em; overflow-wrap: anywhere }
 :is(h1, h2, h3, h4) code { padding: 0; border: 0; background: none; font-size: .92em }
 .nowrap { white-space: nowrap }
 .code { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel) }
 .code pre { overflow-x: auto; padding: 14px 52px 14px 16px; font: 400 13px/21px var(--mono); letter-spacing: 0 }
+/* A long line scrolls beside the copy button, never under it. */
+.code:not(.wrap) pre { margin-right: 46px; padding-right: 6px }
 .code.wrap pre { overflow-wrap: anywhere; white-space: pre-wrap }
 .command { color: var(--bright); font-weight: 500 }
 .placeholder { color: var(--accent) }

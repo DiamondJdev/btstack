@@ -14,6 +14,24 @@ function writeClipboard(text) {
   return Promise.resolve(text).then((value) => navigator.clipboard.writeText(value))
 }
 
+/** The older way to copy. It works in browsers and embedded views that block the clipboard API. */
+function copyFromTextarea(text) {
+  const focused = document.activeElement
+  const area = Object.assign(document.createElement('textarea'), { value: text, readOnly: true, className: 'offscreen' })
+  document.body.append(area)
+  area.select()
+  const copied = document.execCommand('copy')
+  area.remove()
+  focused?.focus({ preventScroll: true })
+  if (!copied) throw new Error('The browser blocked copying')
+}
+
+/** With copying blocked, selected text is one ⌘C away. */
+function selectCode(button) {
+  const code = $('code', button.parentNode)
+  if (button.classList.contains('copy') && code) getSelection().selectAllChildren(code)
+}
+
 async function copy(button, text) {
   if (button.dataset.busy) return
   button.dataset.busy = 'true'
@@ -27,10 +45,11 @@ async function copy(button, text) {
     button.classList.toggle('failed', state === 'failed')
   }
   try {
-    await writeClipboard(text)
+    await writeClipboard(text).catch(async () => copyFromTextarea(await text))
     show({ image: icons.check, text: 'Copied', name: 'Copied' }, 'copied')
   } catch (error) {
     console.error(error)
+    selectCode(button)
     show({ image: icons.x, text: 'Copy failed', name: 'Copy failed' }, 'failed')
   }
   setTimeout(() => {
@@ -94,7 +113,10 @@ function setUpFilter() {
   const items = $$('.item')
   const apply = () => {
     const words = $('input', filter).value.toLowerCase().split(/\s+/).filter(Boolean)
-    for (const item of items) item.hidden = !words.every((word) => item.textContent.toLowerCase().includes(word))
+    for (const item of items) {
+      const text = `${item.textContent} ${item.dataset.more}`.toLowerCase()
+      item.hidden = !words.every((word) => text.includes(word))
+    }
     $('.none').hidden = items.some((item) => !item.hidden)
   }
   filter.addEventListener('input', apply)
