@@ -60,11 +60,25 @@ code = (ROOT / "code.md").read_text()
 for folder in (SKILLS).glob("principle-*"):
     if not re.search(rf"^- `{folder.name.removeprefix('principle-')}`: \S", code, re.M):
         errors.append(f"code.md: does not say when {folder.name} applies")
+# The docs site builds its reference pages from these files, and shows people nothing else by default.
+names = {page.parent.name for page in skills}
+principles = {n.removeprefix("principle-") for n in names if n.startswith("principle-")}
+for file, want in {
+    "skills": {n for n in names if not n.startswith("principle-")},
+    "principles": principles,
+    "playbooks": {p.stem for p in PLAYBOOKS.glob("*.md")},
+}.items():
+    entries = dict(re.findall(r"^## (.+)\n([\s\S]*?)(?=^## |\Z)", (ROOT / f"help/{file}.md").read_text(), re.M))
+    errors += [f"help/{file}.md: no entry for {n}" for n in sorted(want - entries.keys())]
+    errors += [f"help/{file}.md: {n} does not exist" for n in sorted(entries.keys() - want)]
+    errors += [f"help/{file}.md: {n} needs a description, a 'Use it when:' list and a prompt" for n, body in entries.items()
+               if not re.fullmatch(r"\n\S.*\n\nUse it when:\n\n(?:- .+\n)+\n(?:```text\n[^`]+```\n+)+", body)]
+
 # This stack does not run in Cursor.
 cursor = re.compile(r"\bCursor\b|\.cursor\b|cursor-|\.mdc\b|\bAskQuestion|generalPurpose|agent-transcripts|[Gg]emini|[Gg]rok|"
                     r"claude-(?:opus|fable|sonnet|haiku)-\d[\d-]*-(?:low|medium|high|xhigh|max|fast)\b|[Bb]ugbot|\borigin pr\b|Origin's|app table|apps\.md|run_in_background|"
                     r"cloud_base_branch|cloud agent|update_state|Custom Mode|create-skill\b|comment-sicko|\*\*poteto-mode\*\*")
-skip = {ROOT / "README.md", ROOT / "docs/pstack-audit.md", ROOT / "scripts/check.py"}
+skip = {ROOT / "README.md", ROOT / "scripts/check.py"}
 for page in [p for ext in ("md", "sh", "ts", "json", "toml") for p in ROOT.rglob(f"*.{ext}")]:
     if page in skip or page.is_relative_to(ROOT / "docs/blogs") or "node_modules" in page.parts or "licenses" in page.parts:
         continue

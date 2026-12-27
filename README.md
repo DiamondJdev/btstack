@@ -55,8 +55,6 @@ The main `SKILL.md` stays outside. Inside a plugin, Codex would rename `$bt-stac
 
 The skills began as [pstack](https://github.com/cursor/plugins/tree/main/pstack) 0.15.51. This is a separate fork now and takes no updates from there.
 
-What this stack changed or left out, and why: [docs/pstack-audit.md](docs/pstack-audit.md).
-
 ## Credits
 
 Built from pstack (Lauren Tan), Cursor Team Kit (Eric Zakariasson), ponytail (Dietrich Gebert), i-have-adhd (Ayoub Ghriss), humanizer (Siqi Chen) and Superpowers (Jesse Vincent). All are MIT, and so is this stack: see [LICENSE](LICENSE). Their notices are in `licenses/`.
