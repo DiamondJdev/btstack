@@ -27,10 +27,19 @@ Reading the replies showed two things the checks do not score:
 - In `notify`, the fix saves the job file more often, so a crash is more likely to corrupt it. The stack fixed that in 3 of 3 runs. Plain Claude mentioned it in 2 of 3 and fixed it in none.
 - In `refund`, both found the copied bug every time. The stack fixed it in 1 of 3 and reported it in the rest. Plain Claude always reported it.
 
+## How a run is graded
+
+`run.py` grades the last work it finds across the repo, its worktrees, clones beside it and all their branches. Committed work is graded from a fresh clone. If two versions tie for last, the row says so and fails. Time covers the whole run, including waits for background agents.
+
+The results above were made before these rules. The older grader counted only the last turn of a run that waited for a background agent, so the stack times may be too low.
+
 ## Limits
 
 - A run that hits the 20 minute limit counts as failed, and its cost shows as unknown.
 - Three runs per cell shows large differences only.
+- The last edit to a committed file counts as the final work. If a run changes a scratch copy after its final commit, that copy is graded.
+- When a commit is the last work, new files the run never committed are not graded. When an uncommitted edit is the last work, they are.
+- To regrade a copy of a saved run, copy it with `cp -Rp`, because file times decide which work came last. Then run `git worktree repair <worktree>` in its repo for each worktree, or git still points at the old folder.
 - The coding tasks are tiny repos. Nothing here tests a long or cross-cutting change, which is what the stack is for.
 - The repos have no GitHub remote, so opening a PR is not measured.
 - The sandbox sometimes blocks `git worktree add`, which costs the stack a workaround.

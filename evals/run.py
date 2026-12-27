@@ -10,6 +10,7 @@ it is a test. Uses your Claude plan. Raw logs and results.jsonl land in the fold
 """
 import argparse, json, re, shutil, statistics, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -57,17 +58,50 @@ def make_repo(task, repo, arm, stack):
                 shutil.copy(rule, repo / ".claude/rules")
 
 
-def changed_tree(repo):
-    """The checkout holding the work: the repo itself, a worktree, or a clone beside it."""
+def edited(tree, *against):
+    """When the last of a tree's changed files was written, in ns, or 0 if none changed."""
+    paths = [tree / name for name in git(tree, "diff", "--name-only", "--no-renames", "-z", *against).split("\0") if name]
+    there = [next(p for p in (path, *path.parents) if p.exists()) for path in paths]  # the folder, for a deleted file
+    return max((p.stat().st_mtime_ns for p in there), default=0)
+
+
+def changed_tree(repo, spare=None):
+    """The work the run ended with: (a checkout of it, its diff, [why it may be the wrong one]).
+
+    Looks at the repo, its worktrees, clones beside it, and every branch of them. The newest commit is compared with the
+    newest uncommitted edit. A commit is cloned into spare, so loose files beside a checkout of it do not affect the grade.
+    """
     base = git(repo, "rev-list", "--max-parents=0", "main").strip()
-    trees = [Path(l[9:]) for l in git(repo, "worktree", "list", "--porcelain").splitlines() if l.startswith("worktree ")]
-    trees += [p.parent for p in repo.parent.glob("*/.git")]
-    # The repo itself comes last: when work is elsewhere, what is left here is scraps.
-    for tree in [*(t for t in trees if t != repo and t.exists()), repo]:
+    stores = [repo, *(p.parent for p in sorted(repo.parent.glob("*/.git")) if p.is_dir() and p.parent != repo)]
+    listed = [Path(l[9:]) for s in stores for l in git(s, "worktree", "list", "--porcelain").splitlines() if l.startswith("worktree ")]
+    heads = {t: git(t, "rev-parse", "HEAD").strip() for t in listed if t.exists()}
+    for tree in heads:
         git(tree, "add", "-AN")
-        if diff := git(tree, "diff", base):
-            return tree, diff
-    return repo, ""
+
+    def written(commit):
+        """When a commit reached the disk, in ns: finer than its date, and on the same clock as an edit."""
+        files = [s / ".git/objects" / commit[:2] / commit[2:] for s in stores]
+        return min((f.stat().st_mtime_ns for f in files if f.exists()), default=dates.get(commit, 0) * 10**9)
+
+    owner = {c: t for t in heads for c in (heads[t], *git(t, "for-each-ref", "--format=%(objectname)", "refs/heads").split())}
+    built_on = {c for tip, t in owner.items() for c in git(t, "rev-list", tip).split()[1:]}
+    dates = {c: int(git(t, "log", "-1", "--format=%ct", c)) for c, t in owner.items() if c not in built_on and git(t, "diff", base, c)}
+    # New files alone may be scraps, so only edits to committed files count. Edits come after the commit they sit on.
+    edits = {t: max(when, written(heads[t])) for t in heads if (when := edited(t, "--diff-filter=a", "HEAD"))}
+    found = [(when, t, heads[t]) for t, when in edits.items()]
+    found += [(written(c), None, c) for c, date in dates.items()
+              if date == max(dates.values()) and c not in {heads[t] for t in edits}]
+    found = found or [(edited(t, base), t, heads[t]) for t in heads if git(t, "diff", base)] or [(0, repo, base)]
+    last = {}
+    for when, tree, commit in found:
+        if when == max(f[0] for f in found):
+            last.setdefault(git(tree, "diff", base) if tree else git(owner[commit], "diff", base, commit), (tree, commit))
+    diff, (tree, commit) = next(iter(last.items()))
+    if not tree:
+        tree = Path(spare or tempfile.mkdtemp()).resolve() / "branch-checkout"
+        git(repo, "clone", "-qsn", str(owner[commit]), str(tree))
+        git(tree, "checkout", "-q", "--detach", commit)
+    return tree, diff, [f"cannot tell which work came last: {', '.join(sorted(c[:7] for _, c in last.values()))}"] if len(last) > 1 else []
 
 
 def read_log(text):
@@ -81,6 +115,11 @@ def read_log(text):
     named = {g.split("bt-stack/")[-1] for c in calls for g in re.findall(r"[\w./-]+\.md", json.dumps(c["input"]))}
     guides = {g for g in named if g != "README.md" and (STACK / g).exists()}
     result = next((e for e in reversed(events) if e["type"] == "result"), {})
+    if result:
+        # A run that wakes for a background agent logs a result per turn, and duration_ms covers only the last.
+        stamps = [datetime.fromisoformat(e["timestamp"]) for e in events if e.get("timestamp")]
+        span = (max(stamps) - min(stamps)).total_seconds() * 1000 if stamps else 0
+        result = {**result, "duration_ms": max(result["duration_ms"], span)}
     return result, sorted(guides), sum(c["name"] == "Agent" for c in calls)
 
 
@@ -106,11 +145,12 @@ def grade(folder):
     task, arm, repo = HERE / "tasks" / name, ARMS["ab".index(letter)], folder / name
     result, guides, agents = read_log((folder / "log.jsonl").read_text())
     reply = result.get("result") or ""
-    tree, diff = changed_tree(repo)
-    graded = sh([sys.executable, "-B", "-c", PRELUDE, task / "check.py"], tree, input=reply, timeout=60)
-    failed = [l for l in graded.stdout.splitlines() if l] or (["check crashed: " + graded.stderr[-200:]] if graded.returncode else [])
-    if (task / "files/tests").exists() and sh([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-t", "."], tree, timeout=60).returncode:
-        failed.append("project tests")
+    with tempfile.TemporaryDirectory() as spare:
+        tree, diff, failed = changed_tree(repo, spare)
+        graded = sh([sys.executable, "-B", "-c", PRELUDE, task / "check.py"], tree, input=reply, timeout=60)
+        failed += [l for l in graded.stdout.splitlines() if l] or (["check crashed: " + graded.stderr[-200:]] if graded.returncode else [])
+        if (task / "files/tests").exists() and sh([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-t", "."], tree, timeout=60).returncode:
+            failed.append("project tests")
     if result.get("subtype") != "success":
         failed.append(f"run ended: {result.get('subtype', 'timeout')}")
     added = [l for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++")]
