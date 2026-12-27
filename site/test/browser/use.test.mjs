@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict'
+import { after, before, test } from 'node:test'
+import { PHONE, startBrowser } from './chrome.mjs'
+
+let chrome
+let open
+let shot
+before(async () => {
+  chrome = await startBrowser()
+  ;({ open, shot } = chrome)
+})
+after(() => chrome?.close())
+
+const settle = (page) => page.evaluate(() => new Promise((done) => setTimeout(done, 250)))
+const visible = (page, selector) => page.$eval(selector, (node) => node.checkVisibility())
+
+test('the keyboard opens search, and Enter opens the first result', async () => {
+  const page = await open('/')
+  await page.keyboard.down('Meta')
+  await page.keyboard.press('k')
+  await page.keyboard.up('Meta')
+  await page.waitForSelector('dialog input')
+  await page.keyboard.type('blast radius')
+  await page.waitForFunction(() => document.querySelector('.results [aria-selected="true"]')?.pathname === '/skills/blast-radius/')
+  await shot(page, 'search')
+  await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')])
+  assert.equal(new URL(page.url()).pathname, '/skills/blast-radius/')
+})
+
+test('a result inside a folded skill opens the fold', async () => {
+  const page = await open('/skills/arena/#phase-d-pick-a-base')
+  await settle(page)
+  assert.equal(await page.$eval('.full', (fold) => fold.open), true)
+  const top = await page.$eval('#phase-d-pick-a-base', (node) => node.getBoundingClientRect().top)
+  assert.ok(top > 60 && top < 400, `heading is at ${top}`)
+})
+
+test('a skill page starts folded, and a click shows the full skill', async () => {
+  const page = await open('/skills/how/')
+  assert.equal(await page.$eval('.full-body', (node) => node.checkVisibility()), false)
+  await shot(page, 'skill')
+  await page.click('.full summary')
+  assert.equal(await visible(page, '.full-body'), true)
+  await settle(page)
+  await shot(page, 'skill-open')
+})
+
+test('the copy buttons put the prompt and the page on the clipboard', async () => {
+  const page = await open('/prompts/')
+  const read = () => page.evaluate(() => navigator.clipboard.readText())
+  await chrome.browser.defaultBrowserContext().overridePermissions(new URL(chrome.site).origin, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write'])
+  await page.bringToFront()
+  await page.click('.copy')
+  await page.waitForSelector('.copy.copied')
+  assert.match(await read(), /^\/bt-stack read <thread>\. restate/)
+  await page.click('[data-action="copy-page"]')
+  await page.waitForSelector('.pill.copied')
+  assert.match(await read(), /^# Prompts worth copying\n/)
+})
+
+test('the filter narrows the skill list and says when nothing matches', async () => {
+  const page = await open('/skills/')
+  await shot(page, 'skills')
+  await page.type('.filter input', 'verif')
+  const names = () => page.$$eval('.item', (items) => items.filter((item) => item.checkVisibility()).map((item) => item.querySelector('strong').textContent))
+  assert.ok((await names()).includes('/bt-stack:create-verification-skill'))
+  assert.ok(!(await names()).includes('/bt-stack:bro'))
+  await page.type('.filter input', 'zzz')
+  assert.equal(await visible(page, '.none'), true)
+})
+
+test('the phone menu opens, goes to a page and closes', async () => {
+  const page = await open('/', PHONE)
+  await shot(page, 'phone')
+  await page.tap('.burger')
+  await settle(page)
+  assert.equal(await visible(page, '.side'), true)
+  await shot(page, 'phone-menu')
+  await Promise.all([page.waitForNavigation(), page.tap('.side a[href="/setup/"]')])
+  assert.equal(new URL(page.url()).pathname, '/setup/')
+  assert.equal(await page.$eval('body', (body) => body.classList.contains('menu-open')), false)
+})
+
+test('diagrams are drawn', async () => {
+  const page = await open('/route-work/')
+  await page.waitForSelector('.diagram svg')
+  const height = await page.$eval('.diagram svg', (svg) => svg.getBoundingClientRect().height)
+  assert.ok(height > 100, `the diagram is ${height}px tall`)
+  await page.$eval('.diagram', (node) => node.scrollIntoView({ block: 'center' }))
+  await settle(page)
+  await shot(page, 'diagram')
+})
+
+test('the outline marks the section being read', async () => {
+  const page = await open('/verify/#open-the-pr')
+  await settle(page)
+  assert.equal(await page.$eval('.toc .on', (link) => link.hash), '#open-the-pr')
+  await shot(page, 'outline')
+})
+
+test('a page that does not exist returns 404 with a way back', async () => {
+  const page = await chrome.browser.newPage()
+  const response = await page.goto(`${chrome.site}/nope/`)
+  assert.equal(response.status(), 404)
+  assert.equal(await page.$eval('h1', (node) => node.textContent), 'Page not found')
+  await page.goto(`${chrome.site}/`)
+  await shot(page, 'overview')
+})
+
+test('no page logged an error', () => assert.deepEqual(chrome.problems, []))

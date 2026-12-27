@@ -36,6 +36,7 @@ To update, run `git pull` and the installer again. In Codex, also rerun the Code
 | Rules for subagents | `worker.md` and [Poteto agent](plugin/agents/poteto-agent.md) |
 | Help, and prompts to copy | `plugin/skills/poteto-help/SKILL.md`, `help/` |
 | One skill | `plugin/skills/<name>/SKILL.md` |
+| What the docs say a skill, playbook or principle does | `help/skills.md`, `help/playbooks.md`, `help/principles.md` |
 | One playbook | `plugin/playbooks/` |
 | Which model does what | `plugin/skills/setup-bt-stack/SKILL.md` |
 
@@ -44,6 +45,8 @@ Run `python3 scripts/check.py` after an edit. To see whether an edit helps, run 
 The installer links the apps to this folder, so edits are live in the next chat.
 
 ## The guide
+
+To read all of this as a website, run `npm ci` and `npm run dev` in `site/`: [how it works](site/README.md).
 
 Ten pages on working this way: [start here](plugin/docs/guide/README.md). Lauren Tan wrote them for pstack in Cursor. They now describe BT stack in Claude Code and Codex.
 

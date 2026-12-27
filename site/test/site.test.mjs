@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict'
+import { before, test } from 'node:test'
+import { search } from '../assets/search.js'
+import { buildSite } from '../lib/build.mjs'
+import { brokenLinks } from '../lib/links.mjs'
+import { list } from '../lib/repo.mjs'
+
+let files
+let find
+before(() => {
+  files = buildSite().files
+  const index = JSON.parse(files.get([...files.keys()].find((name) => name.endsWith('/search.json'))))
+  find = (query) => search(index, query).map(({ page }) => page.url)
+})
+
+const page = (url) => files.get(`${url}index.html`)
+
+test('every skill, principle and playbook has a page', () => {
+  const urls = [
+    ...list('plugin/skills').map((name) =>
+      name.startsWith('principle-') ? `/principles/${name.slice('principle-'.length)}/` : `/skills/${name}/`,
+    ),
+    ...list('plugin/playbooks').filter((name) => name.endsWith('.md')).map((name) => `/playbooks/${name.slice(0, -3)}/`),
+  ]
+  assert.deepEqual(urls.filter((url) => !page(url)), [])
+})
+
+test('a skill page shows what it does, when and an example, with the full skill in a closed fold', () => {
+  const [shown, folded] = page('/skills/interrogate/').split('<details class="full" id="full">')
+  assert.match(shown, /Sends several agents to break a change/)
+  assert.match(shown, /When to use it/)
+  assert.match(shown, /class="copy"/)
+  assert.doesNotMatch(shown, /Fan out/)
+  assert.match(folded, /Fan out/)
+})
+
+test('a guide link to a skill file opens that skill page', () => {
+  assert.match(page('/understand/'), /href="\/skills\/how\/"/)
+})
+
+test('no page loads anything from another site', () => {
+  const outside = [...files].filter(([name, body]) => name.endsWith('.html') && /<(?:script|link|img)[^>]+(?:src|href)="(?:https?:)?\/\//.test(body))
+  assert.deepEqual(outside.map(([name]) => name), [])
+})
+
+test('reports a link to a missing page and a missing heading', () => {
+  const built = new Map([
+    ['/index.html', '<a href="/gone/">x</a><a href="/a/#nope">x</a><a href="/a/#here">x</a>'],
+    ['/a/index.html', '<h2 id="here">x</h2>'],
+  ])
+  assert.deepEqual(brokenLinks(built), ['/index.html -> /gone/', '/index.html -> /a/#nope'])
+})
+
+test('search puts the page that answers first', () => {
+  const expected = {
+    interrogate: '/skills/interrogate/',
+    'bt-stack:how': '/skills/how/',
+    'decision log': '/overnight/',
+    'root cause': '/principles/fix-root-causes/',
+    worktree: '/playbooks/worktree-cleanup/',
+    babysit: '/playbooks/babysit/',
+    'open a pr': '/verify/',
+    models: '/setup/',
+    tdd: '/skills/tdd/',
+  }
+  const actual = Object.fromEntries(Object.keys(expected).map((query) => [query, find(query)[0]]))
+  assert.deepEqual(actual, expected)
+})
+
+test('search needs every word, and finds nothing for nonsense', () => {
+  assert.deepEqual(find('worktree zzzz'), [])
+  assert.deepEqual(find('   '), [])
+})

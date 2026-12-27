@@ -80,7 +80,7 @@ cursor = re.compile(r"\bCursor\b|\.cursor\b|cursor-|\.mdc\b|\bAskQuestion|genera
                     r"cloud_base_branch|cloud agent|update_state|Custom Mode|create-skill\b|comment-sicko|\*\*poteto-mode\*\*")
 skip = {ROOT / "README.md", ROOT / "scripts/check.py"}
 for page in [p for ext in ("md", "sh", "ts", "json", "toml") for p in ROOT.rglob(f"*.{ext}")]:
-    if page in skip or page.is_relative_to(ROOT / "docs/blogs") or "node_modules" in page.parts or "licenses" in page.parts:
+    if page in skip or page.is_relative_to(ROOT / "docs/blogs") or "node_modules" in page.parts or "licenses" in page.parts or page.is_relative_to(ROOT / "site/dist"):
         continue
     for n, line in enumerate(page.read_text().splitlines(), 1):
         if found := cursor.search(line):
