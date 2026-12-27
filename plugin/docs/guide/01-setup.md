@@ -14,7 +14,7 @@ python3 scripts/install.py
 
 The installer links this folder into `~/.agents/skills` and `~/.claude/skills`, where Claude Code, Codex, OpenCode, and Freebuff look for skills. In Claude Code, it allows Read on the stack folder and its links so commands can open shared instructions in default permission mode. It preserves your other Claude settings.
 
-OpenCode 1.x lists every skill it finds in each chat. If `~/.config/opencode` exists, the installer adds `permission.skill` rules to `opencode.json` that hide the inner skills from the model. `/how` and the others still run when you type them. To show one again, change its rule to `allow`. If you install OpenCode later, run the installer again.
+OpenCode 1.x lists every skill it finds in each chat. If `~/.config/opencode` exists, the installer adds `permission.skill` rules to `opencode.json` that hide the inner skills from the model. `/how` and the others still run when you type them. Your own skills with the same names stay visible. To show an inner skill again, change its rule to `allow`. If you install OpenCode later, run the installer again.
 
 If you have older generated commands such as `/how` and `/deslop`, the installer moves their folders and links into the backup path it prints. Use `/bt-stack:how` and `/bt-stack:deslop` in Claude Code, or `$bt-stack:how` and `$bt-stack:deslop` in Codex.
 
@@ -33,7 +33,7 @@ mkdir -p "$codex_agents_dir"
 cp "$PWD/plugin/agents/poteto-agent.toml" "$codex_agents_dir/poteto-agent.toml"
 ```
 
-The marketplace installs the namespaced skills. Codex reads the copied agent file and gives it the session's model and effort settings. Recopy the file after an agent update. Start a new session after setup.
+The marketplace installs the namespaced skills. Codex reads the copied agent file and gives it the session's model and effort settings. After an update, run these commands again. Start a new session after setup.
 
 ## Pick your models
 

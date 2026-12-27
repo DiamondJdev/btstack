@@ -137,4 +137,4 @@ Most rules are in `unslop`. These are not:
 
 ## Kept unchanged
 
-All 24 principles, 19 of 22 playbooks, and every other copied skill have their original steps. File links, tool names, model names and folders differ. The other three playbooks: Opening a PR is `handoff.md`. Investigation and Authoring a skill are intact, but `research.md` and the `build-skill` skill are used first.
+All 24 principles, 19 of 22 playbooks, and every other copied skill have their original steps. File links, tool names, model names and folders differ. The other three playbooks: Opening a PR is `handoff.md`. Investigation and Authoring a skill are intact, but `research.md` is used first, and so is the user's `build-skill` skill if there is one.
