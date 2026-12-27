@@ -4,7 +4,7 @@ In this page you link the folder, pick which models the stack uses, and run your
 
 ## Link the folder
 
-Clone the repo into a folder you will keep. Run the installer again after an update:
+You need Git and Python 3. Clone the repo into a folder you will keep, because the apps read the stack from there:
 
 ```bash
 git clone https://github.com/diamondjdev/btstack.git
@@ -12,13 +12,15 @@ cd btstack
 python3 scripts/install.py
 ```
 
-The installer links this folder into `~/.agents/skills` and `~/.claude/skills`, where Claude Code, Codex, OpenCode, and Freebuff look for skills. In Claude Code, it allows Read on the stack folder and its links so commands can open shared instructions in default permission mode. It preserves your other Claude settings.
+The last line it prints starts with "BT stack is linked". The installer links this folder into `~/.agents/skills` and `~/.claude/skills`, where Claude Code, Codex, OpenCode, and Freebuff look for skills. In Claude Code, it allows Read on the stack folder and its links in `~/.claude/settings.json`, so commands can open shared instructions in default permission mode. It preserves your other Claude settings.
 
 OpenCode 1.x lists every skill it finds in each chat. If `~/.config/opencode` exists, the installer adds `permission.skill` rules to `opencode.json` that hide the inner skills from the model. `/how` and the others still run when you type them. Your own skills with the same names stay visible. To show an inner skill again, change its rule to `allow`. If you install OpenCode later, run the installer again.
 
 If you have older generated commands such as `/how` and `/deslop`, the installer moves their folders and links into the backup path it prints. Use `/bt-stack:how` and `/bt-stack:deslop` in Claude Code, or `$bt-stack:how` and `$bt-stack:deslop` in Codex.
 
 ## Load the plugin and agent
+
+Claude Code needs nothing more. Codex needs the commands below.
 
 In Claude Code, the installer already linked the plugin. It adds skills such as `/bt-stack:how` and registers `bt-stack:poteto-agent` as a background delegate. Its default is Opus 5.5 at `xhigh`.
 
@@ -33,7 +35,17 @@ mkdir -p "$codex_agents_dir"
 cp "$PWD/plugin/agents/poteto-agent.toml" "$codex_agents_dir/poteto-agent.toml"
 ```
 
-The marketplace installs the namespaced skills. Codex reads the copied agent file and gives it the session's model and effort settings. After an update, run these commands again. Start a new session after setup.
+The marketplace installs the namespaced skills. Codex reads the copied agent file and gives it the session's model and effort settings. Start a new session after setup.
+
+## Check that it worked
+
+Start a new chat and ask for help:
+
+```text
+/bt-stack:poteto-help which skill should i use to fix a bug?
+```
+
+It should answer with a prompt you can send, without starting any work. If Claude Code doesn't know the command, run the installer again and read what it prints. If Codex doesn't know it, run the Codex commands above again.
 
 ## Pick your models
 
@@ -43,11 +55,21 @@ Run:
 /bt-stack:setup-bt-stack
 ```
 
-[`/bt-stack:setup-bt-stack`](../../skills/setup-bt-stack/SKILL.md) detects the models you have access to, asks for a reasoning budget, shows you each role (code delegates, judgment, the review panels), and asks what you want. Answer the questions. It writes `~/.claude/rules/pstack-models.md`, a small rule the skills read.
+[`/bt-stack:setup-bt-stack`](../../skills/setup-bt-stack/SKILL.md) detects the models you have access to, asks for a reasoning budget, shows you each role (code delegates, judgment, the review panels), and asks what you want. Answer the questions. It writes `~/.claude/rules/pstack-models.md`, a small rule the skills read. Each line is a role, a model, and an effort:
+
+```text
+bug-fix: sonnet high
+judgment and prose: opus xhigh
+interrogate reviewers: sonnet high, opus high
+```
+
+These lines fix bugs on a cheaper model and keep judgment on Opus. You can edit the file by hand. The next chat uses it.
 
 The defaults are the same as the `large` budget. Code, prose, and judgment run on Opus at `xhigh` effort, and the review panels and swarm workers run at `high`. No role runs above `xhigh`. `medium` lowers each role one level and `small` lowers it two, and both spend fewer tokens.
 
-You only override what you care about. A role with no line in the rule runs on the chat's model. A rerun keeps every choice you made yourself. Claude Code uses these lines for its subagents. Codex runs its own subagents on the chat's model, and uses the lines only for work it sends to Claude and for `codex:` entries.
+Setup asks for a budget first, then shows the roles and asks if you want to change any. If you're new, keep `large`, or pick `medium` to spend less, and accept the roles as shown. You only override what you care about.
+
+Most roles with no line in the rule run on the chat's model. There are two exceptions: `bt-stack:poteto-agent` runs on Opus 5.5 at `xhigh`, and the arena and interrogate panels run one Opus and one Sonnet agent at `high`. A rerun keeps every choice you made yourself. Claude Code uses these lines for its subagents. Codex runs its own subagents on the chat's model, and uses the lines only for work it sends to Claude and for `codex:` entries.
 
 In T3 Code, a role can also run on a Codex model from a Claude chat. Setup lists the Codex models you have and writes your pick as `codex:<model id> <effort>`. It also offers one for each review panel and for the arena judge.
 
@@ -96,5 +118,45 @@ This step is optional. If you often forget `/bt-stack`, add this rule to `~/.cla
 If my first message does not start with `/bt-stack` or `$bt-stack`, load the `bt-stack` skill before anything else.
 Skip it if you are a subagent, or if your instructions already set a persona or an exact output format.
 ```
+
+## Update
+
+Get the new version and run the installer again from the stack folder:
+
+```bash
+git pull
+python3 scripts/install.py
+```
+
+Then start a new chat. In Codex, also run the commands in [Load the plugin and agent](#load-the-plugin-and-agent) again, because Codex keeps its own copy.
+
+## Uninstall
+
+There is no uninstall script. To unlink the stack, remove its three links. This leaves the folder you cloned alone:
+
+```bash
+rm ~/.claude/skills/bt-stack
+rm ~/.claude/skills/bt-stack-commands
+rm ~/.agents/skills/bt-stack
+```
+
+For Codex, remove the plugin and the agent file too:
+
+```bash
+codex plugin remove bt-stack@bt-stack-local
+codex plugin marketplace remove bt-stack-local
+rm "${CODEX_HOME:-$HOME/.codex}/agents/poteto-agent.toml"
+```
+
+Then clean up the settings, where they exist:
+
+- `~/.claude/settings.json`: delete the `Read(...)` lines under `permissions.allow` that name the stack folder, `skills/bt-stack`, or `skills/bt-stack-commands`.
+- `~/.config/opencode/opencode.json`: delete the `deny` rules under `permission.skill` for the stack's skills.
+- `~/.claude/rules/pstack-models.md`: delete the file.
+- `CLAUDE.md` or `AGENTS.md`: delete the "BT stack" rule if you added it.
+- Your projects: delete any verification skill that setup wrote, such as `.agents/skills/verify-<app>/` and its link in `.claude/skills/`. Keep it if your team uses it.
+- Your home folder: if the installer archived old commands, delete the `.bt-stack-legacy-` folder.
+
+Now you can delete the folder you cloned.
 
 Next: [Route work through `/bt-stack`](./02-poteto-mode.md).

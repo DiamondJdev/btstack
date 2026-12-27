@@ -1,6 +1,8 @@
 # The BT stack guide
 
-BT stack works best when you stop micromanaging the agent. You describe what you want and how you'll know it's done. `/bt-stack` picks the playbook, runs the other skills as the steps need them, and shows you the evidence. This guide teaches that habit with realistic prompts.
+BT stack is an add-on for coding agents such as Claude Code and Codex. You type `/bt-stack` and what you want. The agent then follows a set of steps for that kind of work and shows you proof that it's done.
+
+It works best when you stop micromanaging the agent. You describe what you want and how you'll know it's done. `/bt-stack` picks the playbook, runs the other skills as the steps need them, and shows you the evidence. This guide teaches that habit with realistic prompts.
 
 In Codex, type `$bt-stack` wherever these pages say `/bt-stack`. `/bt-stack:how` becomes `$bt-stack:how`.
 
@@ -16,6 +18,18 @@ Here's what you'll learn:
 8. [Steer with principle names](./08-principles.md). The 24 names that redirect an agent mid-task.
 9. [Make it yours](./09-make-it-yours.md). Your own mode, `/bt-stack:correct` for repeated mistakes, and how to test a skill change.
 10. [Recipes and pitfalls](./10-recipes-and-pitfalls.md). Prompts to copy and mistakes to skip.
+
+## What a skill, a playbook and a worktree are
+
+These words come up on every page:
+
+- **Skill:** instructions the agent loads for one job. You run one by typing its name, such as `/bt-stack:how`.
+- **Playbook:** the list of steps for one kind of work, such as fixing a bug. You describe the task and `/bt-stack` picks the playbook.
+- **Principle:** a short rule the agent works by. Name one to steer it, such as "apply prove it works".
+- **Subagent:** another agent that the main one starts for part of the work.
+- **Worktree:** a separate copy of the project's files on its own Git branch. Each task gets one, so two agents can't overwrite each other.
+
+## Where to start
 
 Read the pages in order the first time. After that, each page stands alone.
 
