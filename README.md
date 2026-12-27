@@ -1,8 +1,35 @@
 # BT stack
 
-One command for everything: `/bt-stack` in Claude Code, `$bt-stack` in Codex. It loads the reply style, then only what the task needs.
+One command for coding, planning, review, research and writing: `/bt-stack`. It loads a plain-English reply style, then only the instructions the task needs.
 
-To pick a skill yourself, type its name: `/bt-stack:how` in Claude Code, `$bt-stack:how` in Codex. The names match [Lauren's pstack docs](https://github.com/cursor/plugins/tree/main/pstack), except that `/bt-stack` alone does the job of `poteto-mode`, and `setup-pstack` is `setup-bt-stack`.
+## Install
+
+You need Git and Python 3. Clone into a folder you will keep, because the apps read the stack from there:
+
+```bash
+git clone https://github.com/diamondjdev/btstack.git
+cd btstack
+python3 scripts/install.py
+```
+
+Start a new chat and type the command for your app:
+
+| App | Command | One skill, such as `how` |
+|---|---|---|
+| Claude Code | `/bt-stack` | `/bt-stack:how` |
+| Codex | `$bt-stack` | `$bt-stack:how`, after [two more commands](plugin/docs/guide/01-setup.md#load-the-plugin-and-agent) |
+| OpenCode | `/bt-stack` | `/how` |
+| Freebuff CLI | `/skill:bt-stack` | `/skill:bt-stack how` |
+
+The stack is written for Claude Code and Codex. In OpenCode and Freebuff, it skips the steps that need a tool the app does not have.
+
+To update, run `git pull` and the installer again. To pick a model for each role, run `/bt-stack:setup-bt-stack` in Claude Code.
+
+You can also run `npx skills add diamondjdev/btstack`. It copies the main skill, without the `/bt-stack:how` commands in Claude Code. In OpenCode it does not hide the inner skills, which adds about 7,000 tokens to every chat.
+
+## Skill names
+
+The names match [Lauren's pstack docs](https://github.com/cursor/plugins/tree/main/pstack), except that `/bt-stack` alone does the job of `poteto-mode`, and `setup-pstack` is `setup-bt-stack`.
 
 ## Where things are
 
@@ -23,7 +50,7 @@ To pick a skill yourself, type its name: `/bt-stack:how` in Claude Code, `$bt-st
 
 Run `python3 scripts/check.py` after an edit. To see whether an edit helps, run `python3 evals/run.py`: [how it works](evals/README.md).
 
-`~/.agents/skills/bt-stack` links to this folder, so edits are live in the next chat.
+The installer links the apps to this folder, so edits are live in the next chat.
 
 ## The guide
 
@@ -41,4 +68,4 @@ What this stack changed or left out, and why: [docs/pstack-audit.md](docs/pstack
 
 ## Credits
 
-Built from pstack (Lauren Tan), Cursor Team Kit (Eric Zakariasson), ponytail (Dietrich Gebert), i-have-adhd (Ayoub Ghriss), humanizer (Siqi Chen) and Superpowers (Jesse Vincent). All are MIT. Their notices are in `licenses/`.
+Built from pstack (Lauren Tan), Cursor Team Kit (Eric Zakariasson), ponytail (Dietrich Gebert), i-have-adhd (Ayoub Ghriss), humanizer (Siqi Chen) and Superpowers (Jesse Vincent). All are MIT, and so is this stack: see [LICENSE](LICENSE). Their notices are in `licenses/`.
