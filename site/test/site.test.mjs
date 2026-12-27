@@ -4,7 +4,7 @@ import { search } from '../assets/search.js'
 import { buildSite } from '../lib/build.mjs'
 import { brokenLinks } from '../lib/links.mjs'
 import { resolveLink } from '../lib/content.mjs'
-import { list } from '../lib/repo.mjs'
+import { list, read } from '../lib/repo.mjs'
 import { startServer } from '../lib/serve.mjs'
 
 let files
@@ -43,6 +43,12 @@ test('a guide link to a skill file opens that skill page', () => {
 test('no page loads anything from another site', () => {
   const outside = [...files].filter(([name, body]) => name.endsWith('.html') && /<(?:script|link|img)[^>]+(?:src|href)="(?:https?:)?\/\//.test(body))
   assert.deepEqual(outside.map(([name]) => name), [])
+})
+
+test('the public site lets Cloudflare Web Analytics run, and no other outside script', () => {
+  const policy = read('site/nginx.conf').match(/Content-Security-Policy "([^"]*)"/)[1]
+  const scripts = policy.split('; ').find((rule) => rule.startsWith('script-src '))
+  assert.equal(scripts, "script-src 'self' https://static.cloudflareinsights.com")
 })
 
 test('reports a link to a missing page and a missing heading', () => {
