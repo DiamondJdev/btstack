@@ -65,3 +65,14 @@ Long logs and full review output go in a PR comment, linked from the body.
 ## 7. Reply
 
 The PR link, what works now, the proof, and anything still open. End with the one thing only the user can do, usually the merge.
+
+## 8. Clean up after the merge
+
+Do this without being asked.
+
+1. Before the reply in step 7, call `watch_pull_request` with `until: "checks"` on every PR you opened or pushed to. Leave the watch on when you hand back, even after checks pass. The merge then wakes this chat.
+2. When a PR merges, check that it includes your last commit. Save any proof worth keeping, then delete what this chat and its subagents made for that PR: builds, environments, test copies, containers, images, temporary files, worktrees and local branches. Use the project's cleanup command if it has one, before you remove the worktree.
+3. Keep uncommitted or unmerged work, anything in use, anything another open PR needs, the folder this chat runs in, and everything you did not make. If you can't tell, keep it.
+4. Reply with what you removed and what you kept, then stop.
+
+No PR: do steps 2 to 4 when the task is done, and keep any worktree or branch with unmerged work. PR closed without merging: keep its worktree and branch, and delete the rest.
