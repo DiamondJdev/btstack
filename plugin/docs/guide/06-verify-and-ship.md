@@ -121,7 +121,7 @@ The skill also records which code each check covers and the commit where the che
 /bt-stack open the pr. small ordered commits, evidence in the description.
 ```
 
-The [handoff steps](../../../handoff.md) clean the diff, run the lean review and then the code review, prove the change, commit it in small steps that each work, write a one-minute briefing as the body, and open the PR ready for review. You don't have to ask. Finished code work ends here on its own. After you merge it, the agent deletes the builds, test copies and worktrees it made. Stacked follow-ups beat a growing branch.
+The [handoff steps](../../../handoff.md) clean the diff, run the lean review and then the code review, prove the change, commit it in small steps that each work, write a one-minute briefing as the body, and open the PR ready for review. You don't have to ask. Finished code work ends here on its own. The agent deletes its builds and test copies when it hands over. After you merge, its worktree and local branch go the next time a chat starts code work in that repo, once no chat has used them for five days. Stacked follow-ups beat a growing branch.
 
 When a pull request is already too big to review, ask the agent to split it:
 
