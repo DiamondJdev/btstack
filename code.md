@@ -6,6 +6,8 @@ Say the goal and the smallest change that meets it. Then pick the playbook, put 
 
 Before the first edit, make a worktree and do all the work there, even for a one-line fix. The user's own folder stays as they left it, and no other agent can collide with you.
 
+First run `plugin/playbooks/scripts/worktree-sweep.sh --delete <repo>`. It removes worktrees and local branches that earlier chats left after their PRs merged. Never delete one it kept. If it fails, carry on. Then:
+
 `git worktree add ../<repo>-<short-name> -b <branch> <default branch, or the PR branch this builds on>`
 
 Edit in place only when one of these is true:
